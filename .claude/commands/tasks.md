@@ -5,6 +5,15 @@ description: Gera a lista de tarefas executáveis e ordenadas por dependência a
 Argumentos opcionais do usuário (ex.: priorizar uma área):
 $ARGUMENTS
 
+## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
+
+Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
+
+- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
+- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
+- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
+- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
+
 ## Sua tarefa
 
 1. Rode:

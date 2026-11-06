@@ -7,15 +7,24 @@ O usuário quer estabelecer ou atualizar a constituição do projeto em `.specif
 Argumentos do usuário (podem estar vazios — nesse caso, pergunte interativamente):
 $ARGUMENTS
 
+## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
+
+Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
+
+- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
+- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
+- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
+- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
+
 ## Sua tarefa
 
 1. Leia o arquivo atual em `.specify/memory/constitution.md`. Se ele ainda tem placeholders (`[PRINCÍPIO_N_NOME]`, `[NOME DO PROJETO]`, etc.), trate como uma criação inicial; senão, trate como uma atualização incremental.
 
 2. Determine os princípios do projeto:
    - Se o usuário já descreveu os princípios nos argumentos, use-os como base.
-   - Caso contrário, pergunte ao usuário (uma pergunta por vez, via texto) quais são os 3-5 princípios não-negociáveis deste projeto específico. Evite sugerir princípios genéricos ("escreva código limpo") — busque regras concretas e verificáveis (ex.: "toda mudança de schema precisa de migration reversível", "nenhuma tela nova sem estado de loading e de erro tratados").
+   - Caso contrário, pergunte ao usuário (uma pergunta por vez, com opções + texto livre, conforme a "Regra de perguntas") quais são os 3-5 princípios não-negociáveis deste projeto específico. Evite sugerir princípios genéricos ("escreva código limpo") — busque regras concretas e verificáveis (ex.: "toda mudança de schema precisa de migration reversível", "nenhuma tela nova sem estado de loading e de erro tratados").
 
-   - **Regra fixa do kit — não mexer**: o princípio "Idioma do código: inglês" já vem preenchido no template e **não** é um placeholder. Mantenha-o intacto (texto e justificativa), não o renumere para fora, não o remova e não peça ao usuário para validá-lo. Ele sempre existe além dos 3-5 princípios específicos do projeto. Só registre exceção se o usuário pedir explicitamente — e nesse caso a exceção vai na seção "Restrições Adicionais", não na alteração do princípio.
+   - **Regra fixa do kit — não mexer**: os princípios "Idioma do código: inglês" e "Dúvidas ao usuário: sempre com opções + texto livre" já vêm preenchido no template e **não** é um placeholder. Mantenha-o intacto (texto e justificativa), não o renumere para fora, não o remova e não peça ao usuário para validá-lo. Ele sempre existe além dos 3-5 princípios específicos do projeto. Só registre exceção se o usuário pedir explicitamente — e nesse caso a exceção vai na seção "Restrições Adicionais", não na alteração do princípio.
 
 3. Preencha `.specify/memory/constitution.md` substituindo todos os placeholders (o princípio fixo "Idioma do código: inglês" não tem placeholder — deixe como está):
    - Nome do projeto.

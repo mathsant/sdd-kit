@@ -5,6 +5,15 @@ description: Importa um design do Claude Design e documenta o Design System, as 
 Caminho do export do Claude Design já baixado (arquivo ou pasta, ex.: `~/Downloads/meu-design` ou `~/Downloads/meu-design.html`):
 $ARGUMENTS
 
+## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
+
+Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
+
+- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
+- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
+- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
+- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
+
 ## Sua tarefa
 
 O objetivo é trazer um design feito no Claude Design para dentro do repositório e **documentá-lo**: Design System (tokens), catálogo de telas e inventário de componentes reutilizáveis, tudo em `design/`. É conhecimento por-projeto (como `/architecture`) — rode **uma vez por projeto** e de novo só quando o design mudar.

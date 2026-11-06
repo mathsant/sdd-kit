@@ -17,6 +17,12 @@ Português (ou outro idioma) é permitido **apenas** em conteúdo voltado ao usu
 
 **Justificativa**: mantém a base de código consistente, legível por qualquer ferramenta e colaborador, e evita mistura de idiomas em identificadores — que é fonte recorrente de bugs de digitação e de convenção. Esta regra vem do kit e vale para todo projeto; `/constitution` não deve removê-la nem transformá-la em placeholder. Se um projeto específico precisar de exceção, ela deve ser documentada explicitamente na seção "Restrições Adicionais" com justificativa.
 
+### Dúvidas ao usuário: sempre com opções + texto livre (regra fixa do kit — não editável)
+
+Toda dúvida, confirmação ou decisão que dependa do usuário durante o fluxo SDD (e em qualquer trabalho feito neste projeto com o kit) é perguntada com **opções de resposta concretas** (cada uma com seu trade-off, a recomendada primeiro) **mais um campo de texto livre**, para que o usuário tenha um norte do que decidir e, se nenhuma opção servir, possa digitar o que quer. Nunca assumir a resposta, nunca perguntar sem opções.
+
+**Justificativa**: reduz o esforço de decisão, expõe alternativas que o usuário talvez não tivesse considerado e evita suposições silenciosas. Esta regra vem do kit e vale para todo projeto; `/constitution` não deve removê-la nem transformá-la em placeholder.
+
 ### [PRINCÍPIO_1_NOME]
 
 [Descrição do princípio em termos concretos e verificáveis — não uma platitude. Ex.: "Toda feature exposta ao usuário deve ter um teste de integração cobrindo o caminho feliz antes do merge."]

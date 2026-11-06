@@ -5,6 +5,15 @@ description: Cria a especificação de uma nova feature a partir de uma descriç
 Descrição da feature fornecida pelo usuário:
 $ARGUMENTS
 
+## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
+
+Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
+
+- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
+- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
+- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
+- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
+
 ## Sua tarefa
 
 1. A partir da descrição do usuário, componha um **slug curto em inglês** (2-4 palavras, minúsculas, sem acento) que resuma a feature — nome de branch e de pasta são sempre em inglês (regra fixa do kit). Ex.: descrição "cadastro de consumo de energia" → slug `energy-consumption-signup`. Então rode:
@@ -23,7 +32,7 @@ $ARGUMENTS
    - Mantenha o foco em O QUÊ/POR QUÊ. Nada de stack, frameworks, nomes de tabela — isso é papel do `/plan`.
    - O `spec.md` é redigido em português (é documento do fluxo, não código). Mas qualquer identificador técnico que a spec introduza — nome de entidade, campo, evento, estado — já deve ser nomeado em **inglês**, para bater com a regra fixa do kit ("Idioma do código: inglês", na constituição) quando `/plan` e `/implement` transformarem isso em código.
 
-4. **Regra crítica — dúvida bloqueia, não marca e segue**: este é o momento mais importante do fluxo SDD. Sempre que você tiver qualquer dúvida real sobre o que a feature deve fazer (ambiguidade de comportamento, escopo indefinido, requisito que admite mais de uma interpretação, regra de negócio não dada), **pare e pergunte ao usuário diretamente na conversa**, uma pergunta por vez, e espere a resposta antes de continuar escrevendo a spec.
+4. **Regra crítica — dúvida bloqueia, não marca e segue**: este é o momento mais importante do fluxo SDD. Sempre que você tiver qualquer dúvida real sobre o que a feature deve fazer (ambiguidade de comportamento, escopo indefinido, requisito que admite mais de uma interpretação, regra de negócio não dada), **pare e pergunte ao usuário** (com opções de resposta + campo de texto livre, conforme a "Regra de perguntas"), uma pergunta por vez, e espere a resposta antes de continuar escrevendo a spec.
    - Não existe limite de perguntas — se surgirem 10 dúvidas reais, faça as 10. Preferir poucas perguntas nunca é motivo para assumir uma resposta.
    - Não use `[NEEDS CLARIFICATION: ...]` como forma de "seguir em frente apesar da dúvida" — use a pergunta direta na conversa como primeira linha de ação. O marcador só deve aparecer no `spec.md` se, excepcionalmente, o usuário pedir explicitamente para deixar algo em aberto para decidir depois.
    - Depois de cada resposta, incorpore-a imediatamente no requisito/cenário afetado e continue preenchendo a spec.

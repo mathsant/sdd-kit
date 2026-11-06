@@ -5,6 +5,15 @@ description: Analisa o projeto e prepara o ambiente para rodar/testar a aplicaç
 Argumentos opcionais do usuário (ex.: "só o backend", "já uso Docker", "não quero mexer no Makefile"):
 $ARGUMENTS
 
+## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
+
+Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
+
+- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
+- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
+- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
+- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
+
 ## Sua tarefa
 
 O objetivo é deixar claro **como subir a aplicação na máquina de um dev para testar localmente** — seja ela web, backend, mobile, worker, CLI, o que for — e deixar o ambiente pronto para isso. O comando **documenta** o passo a passo em `.specify/memory/local-dev.md` **e cria os arquivos de infra** (compose de dev, `.env.example`, scripts de seed/topics, alvos de runner). Ele **não sobe os serviços** e **não toca no código da aplicação**.
@@ -42,7 +51,7 @@ Para cada item do inventário, classifique:
 
 ### Passo 4 — Perguntar como simular cada dependência (b) — dúvida bloqueia
 
-**Regra crítica (mesma de `/specify` e `/architecture`): não assuma como rodar uma dependência — pergunte.** Uma pergunta por vez, aguardando resposta, com **sugestões concretas e o trade-off de cada uma**. Exemplos do tipo de sugestão a oferecer (adapte à stack real):
+**Regra crítica (mesma de `/specify` e `/architecture`): não assuma como rodar uma dependência — pergunte.** Uma pergunta por vez, aguardando resposta, com **sugestões concretas e o trade-off de cada uma** como opções do `AskUserQuestion` (mais o campo de texto livre). Exemplos do tipo de sugestão a oferecer (adapte à stack real):
 
 - **MongoDB**: container `mongo:7` no compose dev (fiel, precisa de Docker) · `mongodb-memory-server` só nos testes (rápido, não serve pra rodar a app) · Mongo instalado na máquina · cluster Atlas de dev compartilhado (precisa de rede/credencial).
 - **Kafka**: container `redpanda` (leve, API-compatível, sobe rápido) · `bitnami/kafka` em modo KRaft (mais fiel ao Kafka real, mais pesado) · testcontainers só nos testes · cluster de dev na nuvem.
