@@ -48,6 +48,28 @@ Além dessas fases, o kit traz dois comandos de apoio para git:
 - **`/tasks` organiza o trabalho em fases coerentes** com a feature real (ex.: "Fase 1: Autenticação básica", "Fase 2: Recuperação de senha"), não só num esqueleto genérico fixo repetido sempre igual, e usa `architecture.md` para decidir os caminhos de arquivo.
 - **`/push` nunca força push** e sempre confirma o que vai ser enviado antes de rodar `git push`.
 
+## Skills incluídas
+
+Além dos comandos do fluxo, o kit traz skills de terceiros que cobrem o que vem antes da spec (ideia, escopo, regras de negócio), as decisões difíceis no meio do caminho e boas práticas de stack. Elas entram de dois jeitos:
+
+- **Copiadas em `.claude/skills/`** — skills soltas, sem plugin oficial. Vêm prontas no template; para atualizar a partir do repositório de origem, rode `.specify/scripts/bash/sync-skills.sh` (o commit usado fica em `.claude/skills/VENDORED.lock`, e o `LICENSE` de origem vai junto como `LICENSE.upstream`).
+- **Declaradas como plugin em `.claude/settings.json`** — skills distribuídas como plugin (algumas trazem hooks, agentes e comandos). Ao abrir o projeto e confiar na pasta, o Claude Code pede para instalar os marketplaces e plugins; quem atualiza é o próprio `/plugin`.
+
+| Skill | Autor | Como entra | Quando usar no fluxo |
+|---|---|---|---|
+| `grill-me` | Matt Pocock | `.claude/skills/` (+ `grilling`) | Antes do `/specify`: entrevista implacável para fechar regras de negócio, ideia e escopo. Só roda quando chamada (`/grill-me`). |
+| `grill-with-docs` | Matt Pocock | `.claude/skills/` (+ `grilling`, `domain-modeling`) | Mesmas perguntas do `grill-me`, mas mantém `GLOSSARY.md` e ADRs em `docs/adr/` atualizados enquanto conversa — registros de decisão desde o primeiro dia. |
+| `idea-validator` | dersi3 | `.claude/skills/` | Antes de tudo: avalia a ideia em 5 dimensões (pagamento comprovado, dor espontânea, lacuna das alternativas grátis, alcance dos compradores, tamanho do MVP) e dá o veredito BUILD / RESHAPE / SKIP (seguir / ajustar / parar) com as evidências. |
+| `pm-skills` | Paweł Huryn | plugin (`phuryn/pm-skills`) | Descoberta da ideia → PRD (`pm-product-discovery`, `pm-product-strategy`, `pm-execution`), ataque às premissas do PRD (pre-mortem, red team) e, com código pronto, checagem antes do lançamento (`pm-ai-shipping`). Os outros plugins do pacote (pesquisa de mercado, analytics, go-to-market, marketing, toolkit) vêm declarados como `false`; troque para `true` se quiser. |
+| `council` | 0xNyk | plugin (`0xNyk/council-of-high-intelligence`) | Decisões de arquitetura com vários lados (repositório único ou vários, lançar agora ou esperar o acabamento): `/council --triad architecture ...`, `/council --triad shipping ...`, `/council --duo ...`. Bom par do `/plan`. |
+| `superpowers` | Jesse Vincent (obra) | plugin (`claude-plugins-official`) | Metodologia base: brainstorming, escrita e execução de planos, TDD, depuração sistemática, subagentes e git worktrees. No kit, os comandos SDD continuam sendo o fluxo (spec → plan → tasks); o superpowers entra como disciplina de execução, principalmente dentro do `/implement`. |
+| `frontend-design` | Anthropic | plugin (`claude-plugins-official`) | Telas e componentes: evita interface com cara genérica de IA. Complementa o `/design-import`. |
+| `stripe-best-practices` | Stripe (oficial) | plugin `stripe` (`claude-plugins-official`) | Pagamentos, checkout, assinaturas, webhooks e Connect. Se usar o Stripe CLI, `stripe agent setup` detecta os agentes instalados e configura tudo. |
+| `vercel-react-best-practices` | Vercel | `.claude/skills/` | Projetos React/Next.js: 70 regras de performance priorizadas por impacto, usadas ao escrever ou revisar código. |
+| Karpathy guidelines | Andrej Karpathy (via multica-ai) | seção "Diretrizes de comportamento" em `.specify/templates/agent-file-template.md` | Regras de comportamento do Claude no `CLAUDE.md` do projeto: pensar antes de codar, simplicidade, mudanças cirúrgicas, execução guiada por objetivo. |
+
+Projeto sem pagamento ou sem React? Desligue o plugin `stripe` em `.claude/settings.json` e apague `.claude/skills/vercel-react-best-practices/` — skills não usadas só ocupam contexto.
+
 ## Estrutura do kit
 
 ```
@@ -57,8 +79,10 @@ Além dessas fases, o kit traz dois comandos de apoio para git:
 │   ├── architecture.md         # NÃO existe até rodar /architecture — arquitetura/convenções do projeto
 │   └── local-dev.md            # NÃO existe até rodar /localdev — como subir o ambiente local
 ├── templates/                  # templates de spec, plan, tasks, architecture, design-*, local-dev e do CLAUDE.md
-└── scripts/bash/                # scripts que os slash commands chamam (inclui import-design.sh e setup-localdev.sh)
+└── scripts/bash/                # scripts que os slash commands chamam (inclui import-design.sh, setup-localdev.sh e sync-skills.sh)
 .claude/commands/                # os 12 slash commands (/constitution, /architecture, /localdev, /design-import, /specify, ..., /commit, /push)
+.claude/skills/                  # skills de terceiros copiadas (grill-me, grill-with-docs, idea-validator, vercel-react-best-practices...)
+.claude/settings.json            # plugins do kit (superpowers, pm-skills, council, frontend-design, stripe)
 specs/                           # onde as specs de cada feature são criadas (vazio aqui)
 design/                          # NÃO existe até rodar /design-import — Design System, telas e componentes do projeto
 ```
@@ -77,9 +101,19 @@ mkdir -p specs
 chmod +x .specify/scripts/bash/*.sh
 ```
 
+Nos dois casos, crie o `CLAUDE.md` do projeto a partir do template, para as diretrizes de comportamento valerem desde o início (o `/plan` depois só acrescenta o bloco auto-gerado):
+
+```bash
+[ -f CLAUDE.md ] || cp .specify/templates/agent-file-template.md CLAUDE.md
+```
+
+Se o projeto já tinha um `.claude/settings.json`, junte as chaves `extraKnownMarketplaces` e `enabledPlugins` do kit nele em vez de sobrescrever.
+
 Depois, dentro de uma sessão do Claude Code no projeto:
 
 ```
+/idea-validator       # opcional: vale a pena construir? (seguir / ajustar / parar)
+/grill-with-docs      # opcional: fecha regras de negócio e escopo, já com glossário e ADRs
 /constitution         # defina os princípios do projeto (uma vez, no início)
 /architecture         # detecta ou define a arquitetura/convenções (uma vez, no início)
 /localdev             # opcional: prepara o ambiente para rodar/testar localmente
@@ -99,6 +133,7 @@ Depois, dentro de uma sessão do Claude Code no projeto:
 - `git`
 - `bash` (os scripts em `.specify/scripts/bash/` usam apenas bash/coreutils padrão)
 - Claude Code
+- Opcional: [Stripe CLI](https://docs.stripe.com/stripe-cli), se o projeto usar Stripe
 
 ## Por que sem CLI/bootstrap script
 
