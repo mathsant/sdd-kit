@@ -67,6 +67,10 @@ Critérios fortes permitem trabalhar sozinho até o fim. Critérios fracos ("faz
 
 **Estas diretrizes estão funcionando se:** os diffs têm menos mudanças desnecessárias, há menos reescritas por complicação excessiva, e as perguntas de esclarecimento vêm antes da implementação, não depois dos erros.
 
+## Perguntas ao usuário (regra fixa do kit SDD)
+
+A "Regra de perguntas" do kit (ver `.specify/memory/constitution.md`) vale também para skills e plugins, não só para os comandos SDD: toda pergunta ao usuário é feita com `AskUserQuestion`, com 2-4 opções (a recomendada primeiro, marcada "(Recomendado)") e o campo livre "Outro". Quando uma skill ou plugin mandar perguntar em texto — por exemplo, as rodadas numeradas com resposta recomendada do `grilling` (usado por `grill-me` e `grill-with-docs`) — faça a mesma pergunta com `AskUserQuestion`: a resposta recomendada vira a primeira opção, e uma rodada com mais de 4 perguntas é dividida em várias chamadas.
+
 ## Convenções do projeto
 
 [Preencha manualmente: estilo de código, padrões de commit, o que evitar, etc.]
