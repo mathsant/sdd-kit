@@ -19,7 +19,7 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
 1. Rode em paralelo:
    - `git status` (checar se há mudanças não commitadas)
    - `git branch --show-current` (branch atual)
-   - `git log @{u}..HEAD --oneline` (commits locais ainda não enviados; se não houver upstream configurado, o comando falha — trate isso como "branch sem upstream ainda")
+   - `git log '@{u}..HEAD' --oneline` (commits locais ainda não enviados; se não houver upstream configurado, o comando falha — trate isso como "branch sem upstream ainda")
    - `git remote -v` (confirmar que existe remoto configurado)
 
 2. Se houver mudanças não commitadas no working tree (`git status` não-limpo), avise o usuário e pergunte se quer commitar primeiro (`/commit`) antes de dar push — não invente um commit sozinho.
@@ -38,5 +38,5 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
 
 - **Nunca** use `--force` ou `--force-with-lease` a menos que o usuário peça isso explicitamente nesta mensagem — se o push for rejeitado por divergência com o remoto, explique a situação ao usuário e pergunte como prosseguir (ex.: `git pull --rebase` primeiro) em vez de forçar.
 - **Nunca** empurre para um remoto diferente do configurado no repo sem o usuário indicar isso explicitamente.
-- Se a branch atual for `main`/`master` (ou a branch padrão do repo) e o projeto parecer ter fluxo de feature branches (`specs/NNN-.../` existente), confirme com o usuário antes de empurrar direto — pode ser não-intencional.
+- Se a branch atual for `main`/`master` (ou a branch padrão do repo) e o projeto usar branches por feature (`<tipo>/<slug>`, com pastas em `specs/NNN-<slug>/`), confirme com o usuário antes de empurrar direto — pode ser não-intencional.
 - Este comando não cria nem edita commits — só envia o que já existe localmente. Para empacotar mudanças primeiro, use `/commit`.

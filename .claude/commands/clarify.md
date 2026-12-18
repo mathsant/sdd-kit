@@ -20,7 +20,7 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
 
 1. Rode:
    ```
-   .specify/scripts/bash/check-prerequisites.sh --json
+   .specify/scripts/bash/check-prerequisites.sh --json --spec-only
    ```
    para localizar o `SPEC_FILE` da feature atual. Se falhar, avise o usuário para rodar `/specify` primeiro.
 

@@ -1,6 +1,6 @@
 # Plano de Implementação: [NOME DA FEATURE]
 
-**Branch**: `[###-nome-da-feature]` | **Data**: [DATA] | **Spec**: [link para spec.md]
+**Branch**: `[tipo/nome-da-feature]` | **Data**: [DATA] | **Spec**: [link para spec.md]
 **Entrada**: especificação de feature em `specs/[###-nome-da-feature]/spec.md`
 
 ## Resumo

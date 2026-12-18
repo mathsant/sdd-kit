@@ -21,7 +21,7 @@ Spec-Driven Development inverte a ordem usual: em vez de código guiando a espec
 | 5 | `/analyze` | Checagem de consistência entre spec/plan/tasks (somente leitura) |
 | 6 | `/implement` | Executa as tarefas na ordem, com TDD |
 
-Cada feature vive em `specs/NNN-nome-da-feature/`, numa branch git própria (`NNN-nome-da-feature`), com seus próprios `spec.md`, `plan.md`, `tasks.md` e artefatos de design.
+Cada feature vive em `specs/NNN-nome-da-feature/`, numa branch git própria (`<tipo>/nome-da-feature`), com seus próprios `spec.md`, `plan.md`, `tasks.md` e artefatos de design.
 
 `/constitution` e `/architecture` rodam uma vez por projeto (não por feature) e alimentam `.specify/memory/`: a constituição define POR QUÊ/O QUÊ é inegociável; `architecture.md` define COMO o código é organizado — stack, estrutura de diretórios, convenções de nomenclatura, e onde cada tipo de código novo deve ir. `/plan` e `/tasks` leem `architecture.md` e seguem essas convenções em vez de reinventar a estrutura a cada feature.
 
@@ -35,6 +35,19 @@ Além dessas fases, o kit traz dois comandos de apoio para git:
 |---|---|
 | `/commit` | Cria um commit com as mudanças atuais do working tree |
 | `/push` | Envia os commits da branch atual para o remoto |
+
+### Nomes de branch
+
+As branches seguem `<tipo>/<slug>`, com os tipos do Conventional Commits, os mesmos usados pelo `/commit`:
+
+| Tipo | Para quê | Exemplo |
+|---|---|---|
+| `feat` | Funcionalidade nova | `feat/energy-consumption-signup` |
+| `fix` | Correção de bug | `fix/login-redirect` |
+| `chore` | Manutenção, configuração | `chore/update-dependencies` |
+| `docs`, `refactor`, `test`, `perf`, `build`, `ci` | Conforme o nome | `refactor/payment-service` |
+
+O `/specify` escolhe o tipo pela descrição e cria a branch junto com a pasta `specs/NNN-<slug>/`. O slug liga uma à outra, então não pode se repetir. O número fica só na pasta e considera também as branches ainda não mescladas que já estão no seu clone.
 
 ### Regras de comportamento do fluxo
 
@@ -97,6 +110,7 @@ design/                          # NÃO existe até rodar /design-import — Des
 # dentro do projeto-alvo, com este kit clonado ao lado
 cp -r /caminho/para/sdd-kit/.specify ./
 cp -r /caminho/para/sdd-kit/.claude ./
+[ -f .gitattributes ] || cp /caminho/para/sdd-kit/.gitattributes ./   # mantém os scripts em LF no Windows
 mkdir -p specs
 chmod +x .specify/scripts/bash/*.sh
 ```

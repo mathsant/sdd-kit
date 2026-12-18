@@ -16,11 +16,17 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
 
 ## Sua tarefa
 
-1. A partir da descrição do usuário, componha um **slug curto em inglês** (2-4 palavras, minúsculas, sem acento) que resuma a feature — nome de branch e de pasta são sempre em inglês (regra fixa do kit). Ex.: descrição "cadastro de consumo de energia" → slug `energy-consumption-signup`. Então rode:
+1. A partir da descrição do usuário, defina:
+   - **Tipo da branch**, conforme a natureza do trabalho: `feat` (funcionalidade nova), `fix` (correção de bug), `chore` (manutenção), `docs`, `refactor`, `test`, `perf`, `build` ou `ci`. Se a descrição admitir mais de um, pergunte.
+   - **Slug curto em inglês** (2-4 palavras, kebab-case, sem acento) que resuma o trabalho — nome de branch e de pasta são sempre em inglês (regra fixa do kit). Ex.: descrição "cadastro de consumo de energia" → slug `energy-consumption-signup`.
+
+   Então rode:
    ```
-   .specify/scripts/bash/create-new-feature.sh --json --slug "<slug-em-ingles>" "$ARGUMENTS"
+   .specify/scripts/bash/create-new-feature.sh --json --type <tipo> --slug <slug-em-ingles>
    ```
-   Isso cria a branch `NNN-slug-em-ingles`, o diretório `specs/NNN-slug-em-ingles/` e um `spec.md` a partir do template. Capture do JSON de saída: `BRANCH_NAME`, `SPEC_FILE`, `FEATURE_DIR`.
+   Isso cria a branch `<tipo>/<slug>` (ex.: `feat/energy-consumption-signup`), o diretório `specs/NNN-<slug>/` e um `spec.md` a partir do template. Capture do JSON de saída: `BRANCH_NAME`, `FEATURE_NAME` (`NNN-<slug>`), `SPEC_FILE`, `FEATURE_DIR`.
+   - Se o script falhar, nada foi criado. Corrija a causa (ex.: slug repetido → escolha outro) e rode de novo.
+   - Se ele avisar que a branch parte de outra branch de feature, pergunte ao usuário se é isso mesmo ou se prefere partir da branch principal.
 
 2. Leia o `SPEC_FILE` recém-criado (é uma cópia de `.specify/templates/spec-template.md`).
 
@@ -46,8 +52,8 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
 6. Rode o checklist de revisão no fim do template. Se algo não bater (detalhe de implementação vazou, requisito não-testável, DoD vago ou ausente), corrija antes de terminar.
 
 7. **Vínculo com o design (condicional — só se `design/` existir E a feature tiver UI)**: se `design/manifest.md` existir e esta feature envolver telas/interface, identifique no catálogo (`design/manifest.md`) quais telas a feature realiza e grave o vínculo nos dois lados:
-   - Na tabela "Telas" de `design/manifest.md`, preencha a coluna "Feature" de cada tela realizada por esta feature com o `BRANCH_NAME`.
-   - Em cada `design/screens/<tela>.md` correspondente, preencha a seção "Feature relacionada" com o `BRANCH_NAME`.
+   - Na tabela "Telas" de `design/manifest.md`, preencha a coluna "Feature" de cada tela realizada por esta feature com `specs/<FEATURE_NAME>`.
+   - Em cada `design/screens/<tela>.md` correspondente, preencha a seção "Feature relacionada" com `specs/<FEATURE_NAME>`.
    - **Não** copie layout, tokens, cores ou detalhes visuais para o `spec.md` — o design continua sendo referência à parte; o `spec.md` só descreve comportamento. O design nunca sobrepõe a spec: se algo no design contradisser um requisito, a spec vence e a divergência deve ser anotada.
    - Se `design/` não existir ou a feature não tiver UI, pule este passo sem comentar.
 

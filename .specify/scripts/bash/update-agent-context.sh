@@ -9,7 +9,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
-eval "$(get_feature_paths)"
+FEATURE_PATHS=$(get_feature_paths) || exit 1
+eval "$FEATURE_PATHS"
 
 if [[ ! -f "$PLAN_FILE" ]]; then
     echo "ERRO: plan.md não encontrado em $PLAN_FILE. Rode /plan primeiro." >&2
@@ -31,7 +32,7 @@ fi
 
 GENERATED_BLOCK=$(cat <<EOF
 $START_MARK
-<!-- Gerado automaticamente por update-agent-context.sh a partir de $PLAN_FILE. -->
+<!-- Gerado automaticamente por update-agent-context.sh a partir de ${PLAN_FILE#"$REPO_ROOT"/}. -->
 <!-- Não edite esta seção manualmente; edite o plan.md e rode o script de novo. -->
 
 ## Stack ativa (feature: $CURRENT_BRANCH)
@@ -42,19 +43,34 @@ $END_MARK
 EOF
 )
 
-if [[ -f "$AGENT_FILE" ]] && grep -q "$START_MARK" "$AGENT_FILE"; then
+# Conta só marcadores sozinhos na linha: o texto do template também os cita no meio
+# de uma frase. O tr cobre arquivos com CRLF.
+count_mark() {
+    [[ -f "$AGENT_FILE" ]] || { echo 0; return; }
+    tr -d '\r' < "$AGENT_FILE" | grep -cxF -- "$1" || true
+}
+STARTS=$(count_mark "$START_MARK")
+ENDS=$(count_mark "$END_MARK")
+
+if [[ "$STARTS" != "$ENDS" || "$STARTS" -gt 1 ]]; then
+    echo "ERRO: marcadores SDD:AUTO-GERADO incompletos ou repetidos em $AGENT_FILE. Corrija-os antes de continuar; nada foi alterado." >&2
+    exit 1
+fi
+
+if [[ "$STARTS" == 1 ]]; then
     # Substitui o bloco existente entre os marcadores. O bloco vai por um arquivo
     # temporário (via getline) em vez de -v, porque o awk padrão do macOS (BSD/one-true-awk)
     # não lida bem com valores -v contendo múltiplas linhas.
     BLOCK_FILE=$(mktemp)
     printf '%s\n' "$GENERATED_BLOCK" > "$BLOCK_FILE"
     awk -v start="$START_MARK" -v end="$END_MARK" -v blockfile="$BLOCK_FILE" '
-        $0 == start {
+        { text = $0; sub(/\r$/, "", text) }
+        text == start {
             while ((getline line < blockfile) > 0) print line
             skip=1
             next
         }
-        $0 == end { skip=0; next }
+        text == end { skip=0; next }
         skip { next }
         { print }
     ' "$AGENT_FILE" > "$AGENT_FILE.tmp"

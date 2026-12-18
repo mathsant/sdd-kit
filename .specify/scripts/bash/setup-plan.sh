@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepara o plan.md da feature atual a partir do template.
-# Deve ser rodado com a branch da feature (NNN-nome) já ativa.
+# Deve ser rodado com a branch da feature (<tipo>/<slug>) já ativa.
 #
 # Uso: setup-plan.sh [--json]
 
@@ -13,13 +13,8 @@ for arg in "$@"; do
     [[ "$arg" == "--json" ]] && JSON_MODE=true
 done
 
-eval "$(get_feature_paths)"
-
-if ! check_feature_branch "$CURRENT_BRANCH"; then
-    echo "ERRO: branch atual '$CURRENT_BRANCH' não segue o padrão NNN-nome-da-feature." >&2
-    echo "Rode /specify primeiro para criar a feature." >&2
-    exit 1
-fi
+FEATURE_PATHS=$(get_feature_paths) || exit 1
+eval "$FEATURE_PATHS"
 
 if [[ ! -f "$SPEC_FILE" ]]; then
     echo "ERRO: spec.md não encontrado em $SPEC_FILE. Rode /specify primeiro." >&2
@@ -38,8 +33,8 @@ if [[ ! -f "$PLAN_FILE" ]]; then
 fi
 
 if $JSON_MODE; then
-    printf '{"FEATURE_DIR":"%s","PLAN_FILE":"%s","SPEC_FILE":"%s","RESEARCH_FILE":"%s","DATA_MODEL_FILE":"%s","QUICKSTART_FILE":"%s","CONTRACTS_DIR":"%s","BRANCH_NAME":"%s"}\n' \
-        "$FEATURE_DIR" "$PLAN_FILE" "$SPEC_FILE" "$RESEARCH_FILE" "$DATA_MODEL_FILE" "$QUICKSTART_FILE" "$CONTRACTS_DIR" "$CURRENT_BRANCH"
+    printf '{"FEATURE_DIR":"%s","PLAN_FILE":"%s","SPEC_FILE":"%s","RESEARCH_FILE":"%s","DATA_MODEL_FILE":"%s","QUICKSTART_FILE":"%s","CONTRACTS_DIR":"%s","BRANCH_NAME":"%s","FEATURE_NAME":"%s"}\n' \
+        "$FEATURE_DIR" "$PLAN_FILE" "$SPEC_FILE" "$RESEARCH_FILE" "$DATA_MODEL_FILE" "$QUICKSTART_FILE" "$CONTRACTS_DIR" "$CURRENT_BRANCH" "$FEATURE_NAME"
 else
     echo "Feature:  $CURRENT_BRANCH"
     echo "Plan:     $PLAN_FILE"

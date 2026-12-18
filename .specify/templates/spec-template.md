@@ -1,6 +1,6 @@
 # Especificação de Feature: [NOME DA FEATURE]
 
-**Branch**: `[###-nome-da-feature]`
+**Branch**: `[tipo/nome-da-feature]`
 **Criado em**: [DATA]
 **Status**: Rascunho
 **Entrada**: descrição original do usuário: "$ARGUMENTS"
@@ -9,7 +9,7 @@
 
 1. Extraia o conceito principal da descrição do usuário.
 2. Identifique atores, ações, dados e restrições envolvidos.
-3. Para cada ambiguidade, marque com `[NEEDS CLARIFICATION: pergunta específica]` em vez de assumir.
+3. Para cada ambiguidade, pare e pergunte ao usuário. Use `[NEEDS CLARIFICATION: pergunta específica]` só se ele pedir para decidir depois.
 4. Preencha as seções de Cenários de Usuário e Testes.
 5. Gere Requisitos Funcionais — cada um deve ser testável.
 6. Identifique Entidades-Chave, se o recurso envolve dados.
@@ -46,7 +46,7 @@
 - **RF-004**: O sistema DEVE [requisito de dados, ex.: "validar endereços de e-mail"].
 - **RF-005**: O sistema DEVE [comportamento, ex.: "registrar eventos de auditoria"].
 
-*Marque requisitos ambíguos, por exemplo:*
+*Só se o usuário pedir para deixar algo em aberto, por exemplo:*
 - **RF-006**: O sistema DEVE autenticar usuários via [NEEDS CLARIFICATION: método de auth não especificado — e-mail/senha? SSO? magic link?].
 
 ### Entidades-chave *(se a feature envolve dados)*

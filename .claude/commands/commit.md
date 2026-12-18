@@ -28,9 +28,10 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
    - Prefira `git add <arquivos específicos>` a `git add -A`/`git add .` quando der para ser preciso, especialmente se houver arquivos não relacionados à mudança atual no working tree.
 
 4. Monte a mensagem de commit:
-   - Primeira linha curta e no imperativo (ex.: "Adiciona validação de e-mail no cadastro"), sem exceder ~72 caracteres.
+   - Em **inglês** (regra fixa do kit), no formato Conventional Commits, com os mesmos tipos das branches: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`.
+   - Primeira linha curta e no imperativo (ex.: "feat: add email validation to signup"), sem exceder ~72 caracteres.
    - Corpo opcional (linha em branco + 1-3 frases) só se o "porquê" não for óbvio pela primeira linha.
-   - Siga a convenção de mensagens já usada no histórico do repo (`git log`), se houver uma clara (ex.: Conventional Commits, prefixos de área).
+   - Se o histórico do repo (`git log`) já tiver outra convenção clara, siga-a.
 
 5. Crie o commit via heredoc para preservar a formatação:
    ```

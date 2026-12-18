@@ -50,7 +50,7 @@ else
     cp "$SRC" "$ASSETS_DIR"/
 fi
 
-# Detecta o tipo de export varrendo o que foi copiado.
+# Detecta o tipo varrendo a origem, não design/assets/, que guarda importações anteriores.
 EXPORT_KIND="unknown"
 
 # canvas-html: um .html que contém o bloco de estado do canvas (id="appifact-doc").
@@ -59,18 +59,18 @@ while IFS= read -r html_file; do
         EXPORT_KIND="canvas-html"
         break
     fi
-done < <(find "$ASSETS_DIR" -type f -iname '*.html' 2>/dev/null)
+done < <(find "$SRC" -type f -iname '*.html' 2>/dev/null)
 
 # dc-files: arquivos .dc.html soltos (com ou sem canvas.json).
 if [[ "$EXPORT_KIND" == "unknown" ]]; then
-    if [[ -n "$(find "$ASSETS_DIR" -type f -iname '*.dc.html' 2>/dev/null | head -n 1)" ]]; then
+    if [[ -n "$(find "$SRC" -type f -iname '*.dc.html' 2>/dev/null | head -n 1)" ]]; then
         EXPORT_KIND="dc-files"
     fi
 fi
 
 # images: PNG/JPG/WEBP/PDF exportados do canvas.
 if [[ "$EXPORT_KIND" == "unknown" ]]; then
-    if [[ -n "$(find "$ASSETS_DIR" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.pdf' \) 2>/dev/null | head -n 1)" ]]; then
+    if [[ -n "$(find "$SRC" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.pdf' \) 2>/dev/null | head -n 1)" ]]; then
         EXPORT_KIND="images"
     fi
 fi

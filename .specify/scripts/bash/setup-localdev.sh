@@ -51,7 +51,7 @@ find_hits() {
         | sed "s|^$REPO_ROOT/||" | sort | paste -sd, - || true
 }
 
-COMPOSE_FILES=$(find_hits 'docker-compose*.yml' 'docker-compose*.yaml' 'compose.yml' 'compose.yaml')
+COMPOSE_FILES=$(find_hits 'docker-compose*.yml' 'docker-compose*.yaml' 'compose.yml' 'compose.yaml' 'compose.*.yml' 'compose.*.yaml')
 DOCKERFILES=$(find_hits 'Dockerfile' 'Dockerfile.*' '*.dockerfile')
 ENV_EXAMPLES=$(find_hits '.env.example' '.env.sample' '.env.template' '.env.dist' '.env.*.example')
 STACK_FILES=$(find_hits 'package.json' 'go.mod' 'pyproject.toml' 'requirements.txt' 'Gemfile' 'pom.xml' 'build.gradle' 'build.gradle.kts' 'Cargo.toml' 'composer.json' '*.csproj' 'pubspec.yaml' 'Podfile')

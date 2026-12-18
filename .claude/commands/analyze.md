@@ -24,7 +24,7 @@ Este comando é **somente-leitura**: reporta problemas, não corrige nada automa
    ```
    Isso falha se `spec.md`, `plan.md` ou `tasks.md` estiverem faltando — nesse caso, avise qual comando rodar antes (`/specify`, `/plan` ou `/tasks`).
 
-2. Leia os três arquivos (`spec.md`, `plan.md`, `tasks.md`) e, se existirem, `data-model.md` e `contracts/*`.
+2. Leia os três arquivos (`spec.md`, `plan.md`, `tasks.md`) e, se existirem, `data-model.md`, `contracts/*` e `.specify/memory/constitution.md` (necessária para checar violações de princípio).
 
 3. Verifique e reporte, organizado por severidade:
 
