@@ -1,6 +1,6 @@
 ---
 name: team-protocol
-description: Protocolo comum do time de agentes do kit (tech-lead, defesa, meio-campo e ataque) — fontes da verdade, donos, severidade e formato de relatório. Carregado automaticamente pelos agentes de .claude/agents/.
+description: Protocolo comum do time de agentes do kit (tech-lead, produto, defesa, meio-campo e ataque) — fontes da verdade, donos, severidade e formato de relatório. Carregado automaticamente pelos agentes de .claude/agents/.
 ---
 
 # Protocolo do time
@@ -11,6 +11,7 @@ description: Protocolo comum do time de agentes do kit (tech-lead, defesa, meio-
 2. `specs/NNN-<slug>/spec.md` (o que e por quê, Definição de Pronto)
 3. `plan.md`, `data-model.md` e `contracts/` da feature
 4. `.specify/memory/architecture.md` (onde cada código vai)
+5. `product/`, se existir (visão, regras e decisões de produto). Spec que contradiz uma decisão registrada ali: pare e avise o tech-lead.
 
 Leia as que afetam a sua tarefa antes de começar. Se faltar alguma, siga com o que existe e diga no relatório.
 
@@ -26,6 +27,7 @@ Leia as que afetam a sua tarefa antes de começar. Se faltar alguma, siga com o 
 | Meio-campo | `devops` | CI/CD, containers, IaC, configuração |
 | Meio-campo | `tech-writer` | documentação e changelog |
 | Defesa (só leitura) | `appsec`, `code-reviewer`, `sre`, `support`, `performance` | achados |
+| Produto | `product-manager` | ideias, prioridade, escopo e `product/` |
 | Orquestração | `tech-lead` | tarefas, integração, `release.md` |
 | **Humano** | — | **liberação para produção** |
 
