@@ -24,6 +24,23 @@ SKILLS=(
     "domain-modeling|mattpocock/skills|skills/engineering/domain-modeling|LICENSE"
     "idea-validator|dersi3/idea-validator-skill|skills/idea-validator|LICENSE"
     "vercel-react-best-practices|vercel-labs/agent-skills|skills/react-best-practices|"
+    # Skills do time de agentes (.claude/agents/)
+    # (sentry-security-review é renomeada para não colidir com o /security-review nativo do Claude Code)
+    "sentry-security-review|getsentry/skills|skills/security-review|LICENSE"
+    "slo-implementation|wshobson/agents|plugins/observability-monitoring/skills/slo-implementation|LICENSE"
+    "debugging-strategies|wshobson/agents|plugins/developer-essentials/skills/debugging-strategies|LICENSE"
+    "sql-optimization-patterns|wshobson/agents|plugins/developer-essentials/skills/sql-optimization-patterns|LICENSE"
+    "github-actions-templates|wshobson/agents|plugins/cicd-automation/skills/github-actions-templates|LICENSE"
+    "javascript-testing-patterns|wshobson/agents|plugins/javascript-typescript/skills/javascript-testing-patterns|LICENSE"
+    "e2e-testing-patterns|wshobson/agents|plugins/developer-essentials/skills/e2e-testing-patterns|LICENSE"
+    "changelog-automation|wshobson/agents|plugins/documentation-generation/skills/changelog-automation|LICENSE"
+    "postgresql-table-design|wshobson/agents|plugins/database-design/skills/postgresql-table-design|LICENSE"
+    "database-migration|wshobson/agents|plugins/framework-migration/skills/database-migration|LICENSE"
+    "nodejs-backend-patterns|wshobson/agents|plugins/javascript-typescript/skills/nodejs-backend-patterns|LICENSE"
+    "api-design-principles|wshobson/agents|plugins/backend-development/skills/api-design-principles|LICENSE"
+    "react-native-architecture|wshobson/agents|plugins/frontend-mobile-development/skills/react-native-architecture|LICENSE"
+    "flutter-apply-architecture-best-practices|flutter/skills|skills/flutter-apply-architecture-best-practices|LICENSE"
+    "flutter-add-widget-test|flutter/skills|skills/flutter-add-widget-test|LICENSE"
 )
 
 command -v git >/dev/null || { echo "ERRO: git não encontrado." >&2; exit 1; }
@@ -54,6 +71,11 @@ for entry in "${SKILLS[@]}"; do
     dest="$SKILLS_DIR/$name"
     rm -rf "$dest"
     cp -R "$clone/$path" "$dest"
+    # O nome no frontmatter acompanha o nome local (só muda quando a skill é renomeada).
+    if ! grep -q "^name: *$name *$" "$dest/SKILL.md"; then
+        sed "1,/^name:/s/^name:.*/name: $name/" "$dest/SKILL.md" > "$WORK_DIR/skill.md"
+        cp "$WORK_DIR/skill.md" "$dest/SKILL.md"
+    fi
     if [[ -n "$license" && -f "$clone/$license" ]]; then
         cp "$clone/$license" "$dest/LICENSE.upstream"
     fi
