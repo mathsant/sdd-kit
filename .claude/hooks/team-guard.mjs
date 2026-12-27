@@ -2,7 +2,7 @@
 // PreToolUse guard for the agent team (.claude/agents/).
 //
 // 1. Defense agents are read-only: no edits, and Bash limited to an allowlist.
-// 2. The tech lead only writes planning/docs files, never product code.
+// 2. The tech lead and the product manager only write planning/docs files, never code.
 // 3. No agent edits the guard rails themselves (agents, hooks, settings).
 // 4. No agent ships to production. Outside an agent, the same action asks for confirmation.
 //
@@ -14,8 +14,11 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const READ_ONLY = new Set(["appsec", "code-reviewer", "sre", "support", "performance"]);
-const ORCHESTRATOR = "tech-lead";
-const ORCHESTRATOR_WRITABLE = ["specs/", "docs/", "design/", ".specify/", "CLAUDE.md"];
+// Agents that plan instead of building: each one writes only to its own paths.
+const PLANNERS = {
+  "tech-lead": { writable: ["specs/", "docs/", "design/", ".specify/", "CLAUDE.md"], hint: "Delegue ao dono: dba, backend, frontend, mobile, devops, qa ou tech-writer." },
+  "product-manager": { writable: ["product/"], readOnlyBash: true, hint: "Escreva só em product/ e entregue o resto como recomendação ao tech-lead ou ao humano." },
+};
 const PROTECTED_PATHS = [".claude/agents/", ".claude/hooks/", ".claude/settings.json", ".claude/settings.local.json"];
 const PROTECTED_BRANCHES = /^(main|master|production|prod|release([/-].*)?)$/;
 const WRITE_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
@@ -325,14 +328,18 @@ export function decide(input, projectDir) {
     return null;
   }
 
+  const planner = agent && Object.hasOwn(PLANNERS, agent) ? PLANNERS[agent] : null;
   if (agent && WRITE_TOOLS.has(tool)) {
     const target = path.resolve(cwd, params.file_path ?? params.notebook_path ?? "");
     const relative = path.relative(projectDir, target).replace(/\\/g, "/");
     const within = (list) => list.some((p) => (p.endsWith("/") ? relative.toLowerCase().startsWith(p.toLowerCase()) : relative.toLowerCase() === p.toLowerCase()));
     if (within(PROTECTED_PATHS)) return deny("Agentes não editam as próprias regras (.claude/agents, hooks e settings). Proponha a mudança ao humano.");
-    if (agent === ORCHESTRATOR && !within(ORCHESTRATOR_WRITABLE)) {
-      return deny(`O tech-lead não escreve código do produto (${relative}). Delegue ao dono: dba, backend, frontend, mobile, devops, qa ou tech-writer.`);
-    }
+    if (planner && !within(planner.writable)) return deny(`O ${agent} não altera ${relative}. ${planner.hint}`);
+  }
+
+  if (planner?.readOnlyBash && (tool === "Bash" || tool === "PowerShell")) {
+    const violation = tool === "PowerShell" ? "PowerShell" : readOnlyViolation(params.command ?? "");
+    if (violation) return deny(`O ${agent} só roda comandos de leitura. Bloqueado: ${violation}. Para gravar em product/, use Write ou Edit.`);
   }
 
   const shipping =

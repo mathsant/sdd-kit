@@ -43,6 +43,13 @@ test("tech lead writes planning files only", () => {
   for (const file of ["src/a.ts", "package.json", "specs/../src/a.ts", "../outside.md"]) assert.equal(write("tech-lead", file), "deny", file);
 });
 
+test("product manager writes to product/ only and reads the rest", () => {
+  for (const file of ["product/backlog.md", "product/ideas/quotes.md"]) assert.equal(write("product-manager", file), "pass", file);
+  for (const file of ["src/a.ts", "specs/001-login/spec.md", "product/../src/a.ts", "products/a.md", ".claude/settings.json"]) assert.equal(write("product-manager", file), "deny", file);
+  for (const command of ["git log --oneline -20", "ls specs"]) assert.equal(bash("product-manager", command), "pass", command);
+  for (const command of ["touch x", "echo x > product/a.md", "npm publish"]) assert.equal(bash("product-manager", command), "deny", command);
+});
+
 test("builders write code but not the guard rails", () => {
   assert.equal(write("backend", "src/a.ts"), "pass");
   for (const file of [".claude/agents/appsec.md", ".claude/hooks/team-guard.mjs", ".claude/settings.json"]) assert.equal(write("backend", file), "deny", file);

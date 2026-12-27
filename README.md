@@ -64,10 +64,11 @@ O `/specify` escolhe o tipo pela descrição e cria a branch junto com a pasta `
 
 ## Time de agentes
 
-Doze especialistas e um Tech Lead em `.claude/agents/`. Vão junto com o template, então todo projeto novo já nasce com o time.
+Treze especialistas e um Tech Lead em `.claude/agents/`. Vão junto com o template, então todo projeto novo já nasce com o time.
 
 | Linha | Agentes | Pode alterar |
 |---|---|---|
+| **Produto** (decide o quê, com você) | `product-manager` | `product/` |
 | **Ataque** (constrói) | `dba`, `backend`, `frontend`, `mobile` | código da sua área |
 | **Meio-campo** (sustenta) | `devops`, `qa`, `tech-writer` | infra / testes / documentação |
 | **Defesa** (analisa) | `appsec`, `code-reviewer`, `sre`, `support`, `performance` | nada |
@@ -87,9 +88,9 @@ Doze especialistas e um Tech Lead em `.claude/agents/`. Vão junto com o templat
   mkdir -p .claude/agents .claude/hooks .claude/commands .claude/skills
   cp -r $KIT/.claude/agents/. .claude/agents/
   cp -r $KIT/.claude/hooks/. .claude/hooks/
-  cp $KIT/.claude/commands/team.md .claude/commands/
+  cp $KIT/.claude/commands/team.md $KIT/.claude/commands/product.md .claude/commands/
   cp -r $KIT/.claude/skills/. .claude/skills/
-  cp $KIT/.specify/templates/release-template.md .specify/templates/
+  cp $KIT/.specify/templates/release-template.md $KIT/.specify/templates/product-*.md .specify/templates/
   ```
 
   Depois junte a chave `hooks` do `.claude/settings.json` do kit no do projeto. **Sem ela, a trava não funciona.**
@@ -119,10 +120,29 @@ claude --agent tech-lead
 
 **7. Libere você.** O time termina em `specs/NNN-<slug>/release.md`, com a recomendação, o que não foi verificado, os comandos de deploy e como voltar atrás. Leia, decida e rode os comandos no seu terminal.
 
+#### Antes da spec: o Product Manager
+
+O `/product` é para pensar, não para construir. Ele avalia, pesquisa concorrente e preço, tenta derrubar a ideia e recomenda. A decisão é sua.
+
+```
+/product avalie: app de orçamento para oficinas pequenas
+/product traga ideias novas para este produto
+/product repense a tela de relatórios, quase ninguém usa
+/product repense a ideia de estoque que descartamos
+/product priorize o backlog
+```
+
+Ele guarda a memória em `product/`: `backlog.md` tem todas as ideias, inclusive as descartadas com o motivo, `ideas/` tem uma página por ideia avaliada e `decisions/` tem o que você decidiu. Ideia aprovada sai com o texto pronto para o `/specify`.
+
+Para uma conversa mais longa, abra a sessão já com ele: `claude --agent product-manager`. Para ideias que ainda não têm projeto, crie um repositório só para isso a partir do template.
+
+As skills que ele usa já vinham no kit: `idea-validator`, `grilling` e o pacote `pm-skills`.
+
 #### Qual comando usar
 
 | Situação | Use |
 |---|---|
+| Ideia nova, dúvida de escopo ou do que fazer primeiro | `/product` |
 | Feature com várias camadas (banco, API, tela) | `/team` |
 | Só uma parte da feature | `/team só até T010` |
 | Feature pequena, de uma camada só | `/implement`, depois `/team review` |
@@ -137,6 +157,7 @@ O `/team` abre várias sessões de agente e gasta bem mais tokens que o `/implem
 O hook `.claude/hooks/team-guard.mjs` roda antes de cada ferramenta e bloqueia:
 
 - **Defesa**: não tem ferramenta de edição, e o Bash aceita só uma lista de comandos de leitura.
+- **Product Manager**: só escreve em `product/`, e o Bash aceita só leitura.
 - **Tech Lead**: só edita `specs/`, `docs/`, `design/`, `.specify/` e `CLAUDE.md`.
 - **Nenhum agente** edita as próprias regras nem executa o que chega em produção: push ou merge na branch principal, tags, deploy, publish, `terraform apply`, `prisma migrate deploy` etc. Numa sessão comum, sem agente, os mesmos comandos pedem a sua confirmação.
 
@@ -200,9 +221,9 @@ Projeto sem pagamento ou sem React? Desligue o plugin `stripe` em `.claude/setti
 │   └── local-dev.md            # NÃO existe até rodar /localdev — como subir o ambiente local
 ├── templates/                  # templates de spec, plan, tasks, architecture, design-*, local-dev e do CLAUDE.md
 └── scripts/bash/                # scripts que os slash commands chamam (inclui import-design.sh, setup-localdev.sh e sync-skills.sh)
-.claude/commands/                # os 13 slash commands (/constitution, /architecture, /localdev, /design-import, /specify, ..., /team, /commit, /push)
+.claude/commands/                # os 14 slash commands (/constitution, /architecture, /localdev, /design-import, /specify, ..., /product, /team, /commit, /push)
 .claude/skills/                  # skills de terceiros copiadas (grill-me, grill-with-docs, idea-validator, vercel-react-best-practices...)
-.claude/agents/                  # o time: tech-lead + 12 especialistas
+.claude/agents/                  # o time: tech-lead + 13 especialistas
 .claude/hooks/                   # team-guard: trava de leitura da defesa e portão de produção
 .claude/settings.json            # plugins do kit (superpowers, pm-skills, council, frontend-design, stripe) e o hook do time
 specs/                           # onde as specs de cada feature são criadas (vazio aqui)
@@ -235,6 +256,7 @@ Se o projeto já tinha um `.claude/settings.json`, junte as chaves `extraKnownMa
 Depois, dentro de uma sessão do Claude Code no projeto:
 
 ```
+/product              # opcional: avaliar, comparar e recortar a ideia com o Product Manager
 /idea-validator       # opcional: vale a pena construir? (seguir / ajustar / parar)
 /grill-with-docs      # opcional: fecha regras de negócio e escopo, já com glossário e ADRs
 /constitution         # defina os princípios do projeto (uma vez, no início)
