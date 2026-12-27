@@ -74,18 +74,63 @@ Doze especialistas e um Tech Lead em `.claude/agents/`. Vão junto com o templat
 | **Orquestração** | `tech-lead` | specs, docs e `release.md` |
 | **Produção** | você | — |
 
-### Como usar
+### Como usar o time
+
+**1. Tenha o time no projeto**
+
+- **Projeto novo**: crie pelo "Use this template". O time já vem junto.
+- **Projeto que já usa uma versão antiga do kit**: copie só o que é do time.
+
+  ```bash
+  # dentro do projeto, com este kit clonado ao lado
+  KIT=/caminho/para/sdd-kit
+  mkdir -p .claude/agents .claude/hooks .claude/commands .claude/skills
+  cp -r $KIT/.claude/agents/. .claude/agents/
+  cp -r $KIT/.claude/hooks/. .claude/hooks/
+  cp $KIT/.claude/commands/team.md .claude/commands/
+  cp -r $KIT/.claude/skills/. .claude/skills/
+  cp $KIT/.specify/templates/release-template.md .specify/templates/
+  ```
+
+  Depois junte a chave `hooks` do `.claude/settings.json` do kit no do projeto. **Sem ela, a trava não funciona.**
+
+**2. Abra o projeto como Tech Lead** e confie na pasta quando o Claude Code perguntar:
 
 ```bash
-claude --agent tech-lead     # abre a sessão já como Tech Lead
-```
-```
-/team                        # depois do /tasks: executa a feature inteira com o time
-/team review                 # só a defesa, sobre o diff atual (não precisa de spec)
-@agent-appsec revise o login # um especialista avulso, em qualquer sessão
+claude --agent tech-lead
 ```
 
-O `/team` escala só quem a feature pede, roda ataque → meio-campo → defesa → correção (no máximo 2 rodadas) e para no `specs/NNN-<slug>/release.md`, com a recomendação e os comandos para **você** executar.
+**3. Confira a trava** (uma vez por projeto). Peça: `chame o appsec para rodar "touch x"`. Tem que ser bloqueado.
+
+**4. Prepare a feature** pelo fluxo de sempre e entregue ao time:
+
+```
+/specify "cliente agenda um horário e paga o sinal via Pix"
+/clarify
+/plan
+/tasks
+/analyze
+/team
+```
+
+**5. Aprove a escalação.** O Tech Lead mostra quem joga, em que ordem e quem ficou de fora. Só começa depois do seu ok.
+
+**6. Acompanhe.** A execução segue ataque → meio-campo → defesa → correção (no máximo 2 rodadas). Ele só para antes se houver uma decisão sua a tomar.
+
+**7. Libere você.** O time termina em `specs/NNN-<slug>/release.md`, com a recomendação, o que não foi verificado, os comandos de deploy e como voltar atrás. Leia, decida e rode os comandos no seu terminal.
+
+#### Qual comando usar
+
+| Situação | Use |
+|---|---|
+| Feature com várias camadas (banco, API, tela) | `/team` |
+| Só uma parte da feature | `/team só até T010` |
+| Feature pequena, de uma camada só | `/implement`, depois `/team review` |
+| Revisar o que você mesmo codou, antes do PR | `/team review` (não precisa de spec) |
+| Investigar um bug relatado | `@agent-support o cliente paga e o pedido continua pendente` |
+| Uma opinião só, em qualquer sessão | `@agent-appsec revise o login` |
+
+O `/team` abre várias sessões de agente e gasta bem mais tokens que o `/implement`. Reserve para quando a feature justificar.
 
 ### O que é trava e o que é combinado
 
