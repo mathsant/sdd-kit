@@ -4,6 +4,8 @@ Kit pessoal de Spec-Driven Development (SDD), baseado no [github/spec-kit](https
 
 Este repositório **não é um projeto executável** — é um template para trazer o fluxo SDD para dentro de qualquer projeto novo.
 
+**Quer começar já?** Vá para o [tutorial: da ideia à produção com o time](#tutorial-da-ideia-à-produção-com-o-time).
+
 ## O que é SDD
 
 Spec-Driven Development inverte a ordem usual: em vez de código guiando a especificação, a especificação (o que o sistema deve fazer e por quê) guia o código. O fluxo completo tem 8 fases, cada uma com seu comando Claude Code (mais etapas opcionais de design e de ambiente local):
@@ -75,82 +77,7 @@ Treze especialistas e um Tech Lead em `.claude/agents/`. Vão junto com o templa
 | **Orquestração** | `tech-lead` | specs, docs e `release.md` |
 | **Produção** | você | — |
 
-### Como usar o time
-
-**1. Tenha o time no projeto**
-
-- **Projeto novo**: crie pelo "Use this template". O time já vem junto.
-- **Projeto que já usa uma versão antiga do kit**: copie só o que é do time.
-
-  ```bash
-  # dentro do projeto, com este kit clonado ao lado
-  KIT=/caminho/para/sdd-kit
-  mkdir -p .claude/agents .claude/hooks .claude/commands .claude/skills
-  cp -r $KIT/.claude/agents/. .claude/agents/
-  cp -r $KIT/.claude/hooks/. .claude/hooks/
-  cp $KIT/.claude/commands/team.md $KIT/.claude/commands/product.md .claude/commands/
-  cp -r $KIT/.claude/skills/. .claude/skills/
-  cp $KIT/.specify/templates/release-template.md $KIT/.specify/templates/product-*.md .specify/templates/
-  ```
-
-  Depois junte a chave `hooks` do `.claude/settings.json` do kit no do projeto. **Sem ela, a trava não funciona.**
-
-**2. Abra o projeto como Tech Lead** e confie na pasta quando o Claude Code perguntar:
-
-```bash
-claude --agent tech-lead
-```
-
-**3. Confira a trava** (uma vez por projeto). Peça: `chame o appsec para rodar "touch x"`. Tem que ser bloqueado.
-
-**4. Prepare a feature** pelo fluxo de sempre e entregue ao time:
-
-```
-/specify "cliente agenda um horário e paga o sinal via Pix"
-/clarify
-/plan
-/tasks
-/analyze
-/team
-```
-
-**5. Aprove a escalação.** O Tech Lead mostra quem joga, em que ordem e quem ficou de fora. Só começa depois do seu ok.
-
-**6. Acompanhe.** A execução segue ataque → meio-campo → defesa → correção (no máximo 2 rodadas). Ele só para antes se houver uma decisão sua a tomar.
-
-**7. Libere você.** O time termina em `specs/NNN-<slug>/release.md`, com a recomendação, o que não foi verificado, os comandos de deploy e como voltar atrás. Leia, decida e rode os comandos no seu terminal.
-
-#### Antes da spec: o Product Manager
-
-O `/product` é para pensar, não para construir. Ele avalia, pesquisa concorrente e preço, tenta derrubar a ideia e recomenda. A decisão é sua.
-
-```
-/product avalie: app de orçamento para oficinas pequenas
-/product traga ideias novas para este produto
-/product repense a tela de relatórios, quase ninguém usa
-/product repense a ideia de estoque que descartamos
-/product priorize o backlog
-```
-
-Ele guarda a memória em `product/`: `backlog.md` tem todas as ideias, inclusive as descartadas com o motivo, `ideas/` tem uma página por ideia avaliada e `decisions/` tem o que você decidiu. Ideia aprovada sai com o texto pronto para o `/specify`.
-
-Para uma conversa mais longa, abra a sessão já com ele: `claude --agent product-manager`. Para ideias que ainda não têm projeto, crie um repositório só para isso a partir do template.
-
-As skills que ele usa já vinham no kit: `idea-validator`, `grilling` e o pacote `pm-skills`.
-
-#### Qual comando usar
-
-| Situação | Use |
-|---|---|
-| Ideia nova, dúvida de escopo ou do que fazer primeiro | `/product` |
-| Feature com várias camadas (banco, API, tela) | `/team` |
-| Só uma parte da feature | `/team só até T010` |
-| Feature pequena, de uma camada só | `/implement`, depois `/team review` |
-| Revisar o que você mesmo codou, antes do PR | `/team review` (não precisa de spec) |
-| Investigar um bug relatado | `@agent-support o cliente paga e o pedido continua pendente` |
-| Uma opinião só, em qualquer sessão | `@agent-appsec revise o login` |
-
-O `/team` abre várias sessões de agente e gasta bem mais tokens que o `/implement`. Reserve para quando a feature justificar.
+Primeira vez aqui? Siga o [tutorial](#tutorial-da-ideia-à-produção-com-o-time).
 
 ### O que é trava e o que é combinado
 
@@ -188,6 +115,202 @@ Copiadas pelo `sync-skills.sh`. Cada agente usa as da sua área, quase todas sob
 | `tech-writer` | `changelog-automation` | wshobson/agents |
 
 `team-protocol` é do próprio kit: donos, severidade e formato de relatório que todos seguem.
+
+## Tutorial: da ideia à produção com o time
+
+Um passeio completo, com um exemplo do começo ao fim. Na primeira vez, siga na ordem. Depois, use as tabelas do final como cola.
+
+**O exemplo**: um sistema para barbearias em que o cliente agenda um horário e paga um sinal para garantir a vaga. Os trechos de resposta dos agentes são ilustrativos.
+
+```mermaid
+flowchart TD
+    A["1. Pensar<br/>/product"] --> B["2. Preparar o projeto<br/>/constitution e /architecture"]
+    B --> C["3. Especificar<br/>/specify até /analyze"]
+    C --> D["4. Executar<br/>/team"]
+    D --> E["Ataque constrói"] --> F["Meio-campo sustenta"] --> G["Defesa analisa"]
+    G -->|"achado confirmado<br/>(até 2 rodadas)"| E
+    G -->|"sem bloqueio"| H["5. release.md"]
+    H --> I{"Você decide"}
+    I -->|"libera"| J["Produção"]
+    I -->|"não libera"| C
+```
+
+### Três ideias antes de começar
+
+1. **Você decide, eles trabalham.** O time para e pergunta quando a escolha é sua. Respostas vagas viram código vago.
+2. **A memória está nos arquivos, não na conversa.** Cada etapa grava o resultado em `product/`, `.specify/memory/` ou `specs/`. Por isso você pode, e deve, abrir uma sessão nova entre as etapas.
+3. **Cada etapa tem a sua sessão.** O papel da sessão define o que a trava permite:
+
+| Etapa | Abra com | Por quê |
+|---|---|---|
+| Pensar (`/product`) | `claude` ou `claude --agent product-manager` | O Tech Lead não escreve em `product/` |
+| Preparar o projeto e especificar | `claude` | O `/localdev` cria arquivos que o Tech Lead não pode criar |
+| Executar (`/team`) | `claude --agent tech-lead` | Garante que quem coordena não escreva código |
+| Revisar (`/team review`) | qualquer uma | Não altera nada |
+| Implementar sem o time (`/implement`) | `claude` | O Tech Lead não pode codar |
+
+### Passo 0: instalar e testar a trava
+
+Traga o kit para o projeto ([como fazer](#como-usar-em-um-projeto-novo)), abra o Claude Code e **confie na pasta** quando ele perguntar. Sem isso, a trava não roda.
+
+Teste uma vez por projeto:
+
+```
+chame o agente appsec para rodar "touch x"
+```
+
+Tem que ser bloqueado. Se o arquivo `x` aparecer, pare e veja [Quando algo dá errado](#quando-algo-dá-errado).
+
+### Passo 1: pensar na ideia
+
+```
+/product avalie: sistema para barbearias com agendamento e sinal
+```
+
+O Product Manager pergunta quem é o usuário e que acesso você tem a ele, pesquisa concorrente e preço, tenta derrubar a ideia e dá um veredito:
+
+> **AJUSTAR.** Agenda para barbearia já existe de graça. O sinal que reduz falta é a parte que pode valer dinheiro. Antes de construir, pergunte a 5 barbeiros quantos clientes faltaram na última semana.
+
+**Seu papel**: discordar quando souber de algo que ele não sabe. A decisão fica em `product/decisions/` e a ideia em `product/backlog.md`, mesmo se for descartada.
+
+**Siga quando**: der para dizer em uma frase quem usa, qual a dor e qual a menor versão que prova a ideia.
+
+Ainda não tem projeto para a ideia? Crie um repositório só para isso a partir do template.
+
+### Passo 2: preparar o projeto (uma vez só)
+
+Em uma sessão nova, com `claude`:
+
+```
+/constitution     # o que é inegociável. Ex.: "dinheiro sempre em centavos"
+/architecture     # stack, pastas e onde cada tipo de código vai
+/localdev         # opcional: como subir tudo na sua máquina
+/design-import    # opcional: se você já tem as telas desenhadas
+```
+
+**Não pule o `/architecture`.** É por ele que `backend`, `frontend` e `mobile` colocam os arquivos nos lugares certos sem se atropelar.
+
+### Passo 3: especificar uma feature
+
+Uma feature por vez. Comece pela menor que alguém consiga usar:
+
+```
+/specify "o cliente escolhe um horário livre, paga o sinal via Pix e recebe a confirmação. Sem pagamento em 15 minutos, o horário volta a ficar livre"
+/clarify          # se sobrou dúvida
+/plan             # como construir: dados, contratos, pesquisa
+/tasks            # lista de tarefas em ordem
+/analyze          # confere se spec, plano e tarefas batem
+```
+
+O `/specify` pergunta bastante, e isso é bom: cada resposta aqui evita retrabalho depois. Ele também pede a **Definição de Pronto**. Escreva itens que dá para conferir:
+
+| Vago | Verificável |
+|---|---|
+| "Funcionar bem" | "Dois clientes não conseguem reservar o mesmo horário" |
+| "Pagamento ok" | "Aviso de pagamento repetido não confirma duas vezes" |
+
+**Este é o melhor momento para ler com calma.** Corrigir uma linha no `spec.md` é barato; corrigir a feature pronta, não. Leia também a pasta `contracts/`: ela é o acordo entre servidor e telas.
+
+**Siga quando**: o `/analyze` não apontar nada crítico.
+
+### Passo 4: executar com o time
+
+Em uma sessão nova:
+
+```bash
+claude --agent tech-lead
+```
+```
+/team
+```
+
+**Primeiro, a escalação.** O Tech Lead mostra quem joga e espera o seu ok:
+
+> | Onda | Quem | Tarefas |
+> |---|---|---|
+> | 1 | `qa` | testes de reserva e pagamento, falhando |
+> | 2 | `dba` | tabelas e trava contra horário duplicado |
+> | 3 | `backend` | reserva, cobrança e aviso de pagamento |
+> | 4 | `frontend` | tela de horários e de pagamento |
+>
+> Fora: `mobile` (a feature é só web).
+
+Confira se alguém está sobrando ou faltando. Cada agente a mais custa tempo e tokens.
+
+**Depois, o jogo.** Acompanhe sem interromper. O Tech Lead confere cada entrega, marca a tarefa em `tasks.md` e faz um commit por fase. Em seguida, a defesa analisa o código parado:
+
+> **[BLOQUEANTE] Qualquer pessoa pode confirmar uma reserva sem pagar**: `payment-webhook.ts:24`
+> Cenário: alguém envia um aviso de pagamento falso, porque a assinatura não é conferida.
+> Dono: `backend`
+
+O achado volta para o dono, o `qa` testa de novo e só quem apontou o problema revisa outra vez.
+
+**Seu papel**: responder às perguntas de produto, custo e risco. Para dar um rumo no meio do caminho, fale com o Tech Lead, não com o especialista.
+
+### Passo 5: liberar
+
+O time termina em `specs/NNN-<slug>/release.md` e para. Leia nesta ordem:
+
+1. **Não verificado**: o que ninguém testou. É aqui que mora a surpresa.
+2. **Achados descartados**: você concorda com o motivo?
+3. **Definição de Pronto**: algum item sem evidência?
+4. **Como voltar atrás**: você saberia fazer isso com pressa?
+
+Convencido? Use `/push`, abra o PR, faça o merge e rode os comandos de deploy do arquivo **no seu terminal**. Nenhum agente faz isso por você.
+
+Não convencido? Diga ao Tech Lead o que falta ou volte à spec.
+
+### Passo 6: aprender e repetir
+
+Depois que alguém usar, volte ao Product Manager com o que aconteceu:
+
+```
+/product repense o sinal: 3 de 5 barbeiros disseram que o cliente desiste de agendar
+```
+
+A resposta vira a próxima feature, uma mudança ou uma remoção.
+
+### Qual comando usar
+
+| Situação | Use |
+|---|---|
+| Ideia nova, dúvida de escopo ou do que fazer primeiro | `/product` |
+| Feature com várias camadas (banco, API, tela) | `/team` |
+| Só uma parte da feature | `/team só até T010` |
+| Feature pequena, de uma camada só | `/implement`, depois `/team review` |
+| Revisar o que você mesmo codou, antes do PR | `/team review` (não precisa de spec) |
+| Investigar um bug relatado | `@agent-support o cliente paga e o pedido continua pendente` |
+| Uma opinião só, em qualquer sessão | `@agent-appsec revise o login` |
+
+Outros pedidos para o Product Manager:
+
+```
+/product traga ideias novas para este produto
+/product repense a tela de relatórios, quase ninguém usa
+/product repense a ideia de estoque que descartamos
+/product priorize o backlog
+```
+
+### Para tirar o melhor do time
+
+- **Comece pela defesa.** Num projeto que já existe, rode `/team review` antes de tudo. É barato e mostra se os achados são úteis para você.
+- **Features pequenas.** Se o `/tasks` gerou mais de umas 25 tarefas, divida a feature ou execute por fases com `/team só até T010`.
+- **Guarde o `/team` para quando ele compensa.** Ele abre várias sessões de agente e gasta bem mais tokens que o `/implement`.
+- **Uma sessão por etapa.** Conversa longa piora as respostas, e tudo o que importa já está nos arquivos.
+- **Ensine uma vez.** Corrigiu a mesma coisa duas vezes? Escreva em `CLAUDE.md` ou em `architecture.md`, que todos leem.
+- **Não discuta com o bloqueio.** Se a trava barrou algo que deveria passar, ajuste a lista (ver [O que é trava e o que é combinado](#o-que-é-trava-e-o-que-é-combinado)).
+
+### Quando algo dá errado
+
+| O que acontece | O que fazer |
+|---|---|
+| A trava não bloqueou o teste do passo 0 | Confie na pasta, confira a chave `hooks` no `.claude/settings.json` e a versão do Claude Code (2.1.295 ou mais nova) |
+| Tudo é bloqueado, até comandos simples | Falta o Node.js, ou ele não está no `PATH` |
+| "O tech-lead não altera ..." | Você está na sessão errada. Veja a tabela de sessões no começo do tutorial |
+| `/team` diz que falta o `tasks.md` | Rode `/tasks`, ou troque para a branch da feature |
+| A sessão caiu no meio do `/team` | Abra outra e rode `/team` de novo. Ele continua pelas tarefas ainda não marcadas |
+| O mesmo problema volta após 2 rodadas | A falha costuma estar na spec ou no plano, não no código. Volte ao `/clarify` ou ao `/plan` |
+| A defesa aponta coisa demais | Peça ao Tech Lead só os bloqueantes e deixe o resto como tarefa futura |
 
 ## Skills incluídas
 
@@ -245,7 +368,22 @@ mkdir -p specs
 chmod +x .specify/scripts/bash/*.sh
 ```
 
-Nos dois casos, crie o `CLAUDE.md` do projeto a partir do template, para as diretrizes de comportamento valerem desde o início (o `/plan` depois só acrescenta o bloco auto-gerado):
+**Opção C — projeto que já usa uma versão antiga do kit**: copie só o que é do time de agentes.
+
+```bash
+# dentro do projeto, com este kit clonado ao lado
+KIT=/caminho/para/sdd-kit
+mkdir -p .claude/agents .claude/hooks .claude/commands .claude/skills
+cp -r $KIT/.claude/agents/. .claude/agents/
+cp -r $KIT/.claude/hooks/. .claude/hooks/
+cp $KIT/.claude/commands/team.md $KIT/.claude/commands/product.md .claude/commands/
+cp -r $KIT/.claude/skills/. .claude/skills/
+cp $KIT/.specify/templates/release-template.md $KIT/.specify/templates/product-*.md .specify/templates/
+```
+
+Depois junte a chave `hooks` do `.claude/settings.json` do kit no do projeto. **Sem ela, a trava não funciona.**
+
+Nas opções A e B, crie o `CLAUDE.md` do projeto a partir do template, para as diretrizes de comportamento valerem desde o início (o `/plan` depois só acrescenta o bloco auto-gerado):
 
 ```bash
 [ -f CLAUDE.md ] || cp .specify/templates/agent-file-template.md CLAUDE.md

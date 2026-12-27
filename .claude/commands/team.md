@@ -28,6 +28,7 @@ Você é o Tech Lead. Se esta sessão não foi aberta com `claude --agent tech-l
    ```
    Se faltar `tasks.md`, avise o usuário para rodar `/tasks` primeiro.
 2. Leia `spec.md`, `plan.md`, `tasks.md` e `contracts/`. Se a feature tiver tela, veja também `design/`.
+   - Se já houver tarefas `[x]`, é uma retomada: confira no `git log` e nos testes se elas estão mesmo prontas, continue pelas abertas e mantenha os donos já anotados.
 3. Dê um dono a cada tarefa, anotando no fim da linha do `tasks.md`: `- [ ] T009 Create ... (@backend)`. Tarefas de teste são do `qa`.
 4. Mostre a escalação e as ondas de execução em uma tabela curta: quem joga, em que ordem, quem ficou de fora. Confirme com o usuário antes de começar.
 
