@@ -1,8 +1,23 @@
 # Gerado por .specify/scripts/bash/sync-skills.sh — não edite à mão.
 # skill|repositório|caminho|commit
+api-design-principles|wshobson/agents|plugins/backend-development/skills/api-design-principles|6bd882757248cbe78282d8625b61fec169bf3045
+changelog-automation|wshobson/agents|plugins/documentation-generation/skills/changelog-automation|6bd882757248cbe78282d8625b61fec169bf3045
+database-migration|wshobson/agents|plugins/framework-migration/skills/database-migration|6bd882757248cbe78282d8625b61fec169bf3045
+debugging-strategies|wshobson/agents|plugins/developer-essentials/skills/debugging-strategies|6bd882757248cbe78282d8625b61fec169bf3045
 domain-modeling|mattpocock/skills|skills/engineering/domain-modeling|de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
+e2e-testing-patterns|wshobson/agents|plugins/developer-essentials/skills/e2e-testing-patterns|6bd882757248cbe78282d8625b61fec169bf3045
+flutter-add-widget-test|flutter/skills|skills/flutter-add-widget-test|4525385100af3536abbe04230bcf2fea265ae56d
+flutter-apply-architecture-best-practices|flutter/skills|skills/flutter-apply-architecture-best-practices|4525385100af3536abbe04230bcf2fea265ae56d
+github-actions-templates|wshobson/agents|plugins/cicd-automation/skills/github-actions-templates|6bd882757248cbe78282d8625b61fec169bf3045
 grill-me|mattpocock/skills|skills/productivity/grill-me|de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
 grill-with-docs|mattpocock/skills|skills/engineering/grill-with-docs|de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
 grilling|mattpocock/skills|skills/productivity/grilling|de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
 idea-validator|dersi3/idea-validator-skill|skills/idea-validator|a025d6d190d10035307bf7e76ce9253cf9521a50
+javascript-testing-patterns|wshobson/agents|plugins/javascript-typescript/skills/javascript-testing-patterns|6bd882757248cbe78282d8625b61fec169bf3045
+nodejs-backend-patterns|wshobson/agents|plugins/javascript-typescript/skills/nodejs-backend-patterns|6bd882757248cbe78282d8625b61fec169bf3045
+postgresql-table-design|wshobson/agents|plugins/database-design/skills/postgresql-table-design|6bd882757248cbe78282d8625b61fec169bf3045
+react-native-architecture|wshobson/agents|plugins/frontend-mobile-development/skills/react-native-architecture|6bd882757248cbe78282d8625b61fec169bf3045
+sentry-security-review|getsentry/skills|skills/security-review|6bc9c0e69772c3511c424a063e78f396566927dd
+slo-implementation|wshobson/agents|plugins/observability-monitoring/skills/slo-implementation|6bd882757248cbe78282d8625b61fec169bf3045
+sql-optimization-patterns|wshobson/agents|plugins/developer-essentials/skills/sql-optimization-patterns|6bd882757248cbe78282d8625b61fec169bf3045
 vercel-react-best-practices|vercel-labs/agent-skills|skills/react-best-practices|5a37a6329fbad3666c3207392a6a7c0110e92efb
