@@ -19,7 +19,8 @@ Spec-Driven Development inverte a ordem usual: em vez de código guiando a espec
 | 3 | `/plan` | Gera o plano técnico: pesquisa, modelo de dados, contratos — seguindo `architecture.md` |
 | 4 | `/tasks` | Quebra o plano em tarefas executáveis, ordenadas por dependência e fase |
 | 5 | `/analyze` | Checagem de consistência entre spec/plan/tasks (somente leitura) |
-| 6 | `/implement` | Executa as tarefas na ordem, com TDD |
+| 6 | `/implement` | Executa as tarefas na ordem, com TDD, em um agente só |
+| 6 (time) | `/team` | Alternativa ao `/implement`: executa com o time de agentes e termina num portão humano (ver [Time de agentes](#time-de-agentes)) |
 
 Cada feature vive em `specs/NNN-nome-da-feature/`, numa branch git própria (`<tipo>/nome-da-feature`), com seus próprios `spec.md`, `plan.md`, `tasks.md` e artefatos de design.
 
@@ -61,6 +62,67 @@ O `/specify` escolhe o tipo pela descrição e cria a branch junto com a pasta `
 - **`/tasks` organiza o trabalho em fases coerentes** com a feature real (ex.: "Fase 1: Autenticação básica", "Fase 2: Recuperação de senha"), não só num esqueleto genérico fixo repetido sempre igual, e usa `architecture.md` para decidir os caminhos de arquivo.
 - **`/push` nunca força push** e sempre confirma o que vai ser enviado antes de rodar `git push`.
 
+## Time de agentes
+
+Doze especialistas e um Tech Lead em `.claude/agents/`. Vão junto com o template, então todo projeto novo já nasce com o time.
+
+| Linha | Agentes | Pode alterar |
+|---|---|---|
+| **Ataque** (constrói) | `dba`, `backend`, `frontend`, `mobile` | código da sua área |
+| **Meio-campo** (sustenta) | `devops`, `qa`, `tech-writer` | infra / testes / documentação |
+| **Defesa** (analisa) | `appsec`, `code-reviewer`, `sre`, `support`, `performance` | nada |
+| **Orquestração** | `tech-lead` | specs, docs e `release.md` |
+| **Produção** | você | — |
+
+### Como usar
+
+```bash
+claude --agent tech-lead     # abre a sessão já como Tech Lead
+```
+```
+/team                        # depois do /tasks: executa a feature inteira com o time
+/team review                 # só a defesa, sobre o diff atual (não precisa de spec)
+@agent-appsec revise o login # um especialista avulso, em qualquer sessão
+```
+
+O `/team` escala só quem a feature pede, roda ataque → meio-campo → defesa → correção (no máximo 2 rodadas) e para no `specs/NNN-<slug>/release.md`, com a recomendação e os comandos para **você** executar.
+
+### O que é trava e o que é combinado
+
+O hook `.claude/hooks/team-guard.mjs` roda antes de cada ferramenta e bloqueia:
+
+- **Defesa**: não tem ferramenta de edição, e o Bash aceita só uma lista de comandos de leitura.
+- **Tech Lead**: só edita `specs/`, `docs/`, `design/`, `.specify/` e `CLAUDE.md`.
+- **Nenhum agente** edita as próprias regras nem executa o que chega em produção: push ou merge na branch principal, tags, deploy, publish, `terraform apply`, `prisma migrate deploy` etc. Numa sessão comum, sem agente, os mesmos comandos pedem a sua confirmação.
+
+Os limites entre os que constroem (ex.: `qa` só mexe em teste) são instrução no prompt, não trava.
+
+**Isto evita acidente, não é um cofre.** Um agente com Bash livre ainda pode rodar um script que faça outra coisa. Mantenha as barreiras de verdade: proteção da branch principal no GitHub, `environment` com revisor obrigatório no deploy e nenhuma credencial de produção na máquina.
+
+Requisitos: Node.js e Claude Code 2.1.295 ou mais novo. **Confie na pasta** ao abrir o projeto: em pasta não confiável o Claude Code ignora os hooks. Sem Node, o hook falha e bloqueia Bash e edição, de propósito.
+
+Para ajustar: comandos de leitura extras vão em `READ_ONLY_COMMANDS` e novos comandos de deploy em `PRODUCTION_COMMANDS`, ambos em `team-guard.mjs`. Teste com `node --test .claude/hooks/team-guard.check.mjs`. Para trocar o modelo de um agente, edite `model:` no arquivo dele.
+
+### Skills do time
+
+Copiadas pelo `sync-skills.sh`. Cada agente usa as da sua área, quase todas sob demanda.
+
+| Agente | Skills | Origem |
+|---|---|---|
+| `appsec` | `sentry-security-review` | getsentry/skills |
+| `sre` | `slo-implementation` | wshobson/agents |
+| `support` | `debugging-strategies` | wshobson/agents |
+| `performance`, `dba` | `sql-optimization-patterns` | wshobson/agents |
+| `dba` | `postgresql-table-design`, `database-migration` | wshobson/agents |
+| `backend` | `nodejs-backend-patterns`, `api-design-principles` | wshobson/agents |
+| `mobile` | `react-native-architecture` | wshobson/agents |
+| `mobile`, `qa` | `flutter-apply-architecture-best-practices`, `flutter-add-widget-test` | flutter/skills (oficial) |
+| `qa` | `javascript-testing-patterns`, `e2e-testing-patterns` | wshobson/agents |
+| `devops` | `github-actions-templates` | wshobson/agents |
+| `tech-writer` | `changelog-automation` | wshobson/agents |
+
+`team-protocol` é do próprio kit: donos, severidade e formato de relatório que todos seguem.
+
 ## Skills incluídas
 
 Além dos comandos do fluxo, o kit traz skills de terceiros que cobrem o que vem antes da spec (ideia, escopo, regras de negócio), as decisões difíceis no meio do caminho e boas práticas de stack. Elas entram de dois jeitos:
@@ -93,9 +155,11 @@ Projeto sem pagamento ou sem React? Desligue o plugin `stripe` em `.claude/setti
 │   └── local-dev.md            # NÃO existe até rodar /localdev — como subir o ambiente local
 ├── templates/                  # templates de spec, plan, tasks, architecture, design-*, local-dev e do CLAUDE.md
 └── scripts/bash/                # scripts que os slash commands chamam (inclui import-design.sh, setup-localdev.sh e sync-skills.sh)
-.claude/commands/                # os 12 slash commands (/constitution, /architecture, /localdev, /design-import, /specify, ..., /commit, /push)
+.claude/commands/                # os 13 slash commands (/constitution, /architecture, /localdev, /design-import, /specify, ..., /team, /commit, /push)
 .claude/skills/                  # skills de terceiros copiadas (grill-me, grill-with-docs, idea-validator, vercel-react-best-practices...)
-.claude/settings.json            # plugins do kit (superpowers, pm-skills, council, frontend-design, stripe)
+.claude/agents/                  # o time: tech-lead + 12 especialistas
+.claude/hooks/                   # team-guard: trava de leitura da defesa e portão de produção
+.claude/settings.json            # plugins do kit (superpowers, pm-skills, council, frontend-design, stripe) e o hook do time
 specs/                           # onde as specs de cada feature são criadas (vazio aqui)
 design/                          # NÃO existe até rodar /design-import — Design System, telas e componentes do projeto
 ```
@@ -121,7 +185,7 @@ Nos dois casos, crie o `CLAUDE.md` do projeto a partir do template, para as dire
 [ -f CLAUDE.md ] || cp .specify/templates/agent-file-template.md CLAUDE.md
 ```
 
-Se o projeto já tinha um `.claude/settings.json`, junte as chaves `extraKnownMarketplaces` e `enabledPlugins` do kit nele em vez de sobrescrever.
+Se o projeto já tinha um `.claude/settings.json`, junte as chaves `extraKnownMarketplaces`, `enabledPlugins` e `hooks` do kit nele em vez de sobrescrever.
 
 Depois, dentro de uma sessão do Claude Code no projeto:
 
@@ -137,7 +201,7 @@ Depois, dentro de uma sessão do Claude Code no projeto:
 /plan
 /tasks
 /analyze              # opcional, antes de implementar
-/implement
+/implement            # ou /team, para executar com o time de agentes
 /commit               # empacota o que foi feito
 /push                 # envia para o remoto
 ```
@@ -147,6 +211,7 @@ Depois, dentro de uma sessão do Claude Code no projeto:
 - `git`
 - `bash` (os scripts em `.specify/scripts/bash/` usam apenas bash/coreutils padrão)
 - Claude Code
+- Node.js (para o hook do time de agentes)
 - Opcional: [Stripe CLI](https://docs.stripe.com/stripe-cli), se o projeto usar Stripe
 
 ## Por que sem CLI/bootstrap script
