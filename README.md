@@ -21,8 +21,8 @@ Spec-Driven Development inverte a ordem usual: em vez de código guiando a espec
 | 3 | `/plan` | Gera o plano técnico: pesquisa, modelo de dados, contratos — seguindo `architecture.md` |
 | 4 | `/tasks` | Quebra o plano em tarefas executáveis, ordenadas por dependência e fase |
 | 5 | `/analyze` | Checagem de consistência entre spec/plan/tasks (somente leitura) |
-| 6 | `/implement` | Executa as tarefas na ordem, com TDD, em um agente só |
-| 6 (time) | `/team` | Alternativa ao `/implement`: executa com o time de agentes e termina num portão humano (ver [Time de agentes](#time-de-agentes)) |
+| 6 | `/implement` | Caminho padrão: executa as tarefas na ordem, com TDD, em um agente só, e termina com revisão independente |
+| 6 (time) | `/team` | Para feature grande, com várias camadas: executa com o time de agentes e termina num portão humano (ver [Time de agentes](#time-de-agentes)) |
 
 Cada feature vive em `specs/NNN-nome-da-feature/`, numa branch git própria (`<tipo>/nome-da-feature`), com seus próprios `spec.md`, `plan.md`, `tasks.md` e artefatos de design.
 
@@ -55,9 +55,10 @@ O `/specify` escolhe o tipo pela descrição e cria a branch junto com a pasta `
 ### Regras de comportamento do fluxo
 
 - **Código sempre em inglês (regra fixa e inegociável do kit).** Todo nome de arquivo, pasta, identificador de código (variável, função, classe, tipo, constante), branch, tabela/coluna, chave de config e recurso de infra é em inglês. Português só é permitido em texto voltado ao usuário final (UI, mensagens exibidas, docs de produto) e na documentação do próprio fluxo SDD (`spec.md`, `plan.md`, `tasks.md`). A regra vem pré-escrita como princípio da constituição (`/constitution` não a remove), aparece nas convenções de `/architecture`, e é aplicada por `/plan`, `/tasks` e `/implement`. Exceção só com justificativa explícita na seção "Restrições Adicionais" da constituição do projeto.
-- **Toda dúvida ao usuário vem com opções + campo de texto livre (regra fixa do kit, vale para TODOS os comandos).** Qualquer pergunta, confirmação ou decisão usa `AskUserQuestion` com 2-4 opções concretas (trade-off descrito, recomendada primeiro) e o campo livre "Outro" para quando nenhuma serve — o usuário sempre tem um norte do que decidir e nunca fica preso às opções. Vem pré-escrita como princípio da constituição e como bloco "Regra de perguntas" em cada comando.
+- **Toda dúvida ao usuário vem com opções + campo de texto livre (regra fixa do kit, vale para TODOS os comandos).** Qualquer pergunta, confirmação ou decisão usa `AskUserQuestion` com 2-4 opções concretas (trade-off descrito, recomendada primeiro) e o campo livre "Outro" para quando nenhuma serve — o usuário sempre tem um norte do que decidir e nunca fica preso às opções. Vem pré-escrita como princípio da constituição; o texto completo fica só em `.claude/rules/user-questions.md`, que o Claude Code carrega em toda sessão.
 - **`/specify` nunca segue em frente com dúvida.** Sempre que surgir qualquer ambiguidade real sobre o que a feature deve fazer, o comando para e pergunta na conversa — não importa quantas perguntas sejam necessárias. Não usa `[NEEDS CLARIFICATION]` como forma de adiar a decisão e continuar escrevendo.
 - **`/specify` sempre pergunta a Definição de Pronto (DoD).** Em toda spec — feature, correção de bug, análise, validação, o que for — uma das perguntas obrigatórias é "quais pontos são primordiais para isto estar DONE?". A resposta vira uma checklist verificável em `spec.md`, que `/analyze` confere ter cobertura em `tasks.md` e que `/implement` confirma item a item ao final.
+- **Quem escreveu não é quem aprova.** O `/implement` termina com lint, tipos, testes e um `code-reviewer` que não viu o código ser feito (mais o `appsec` em área sensível).
 - **`/architecture` segue a mesma regra.** Se o código existente for ambíguo/inconsistente, ou se for um projeto novo, pergunta ao usuário em vez de assumir uma convenção — e confirma o resumo detectado antes de gravar.
 - **`/design-import` também segue a regra de dúvida bloqueia.** Se o export estiver ambíguo, incompleto ou não reconhecível, pergunta em vez de inventar valores de token/tela/componente. Se `architecture.md` não deixar claro o formato de tokens em código, pergunta qual gerar.
 - **`/localdev` nunca escolhe sozinho como simular uma dependência.** Para cada banco/broker/cache/storage, para e pergunta (uma de cada vez, com opções e trade-offs) como o usuário quer rodá-lo localmente. Nunca escreve um `.env` real nem valores de segredo, nunca sobrescreve `docker-compose*`/`Makefile` existentes (propõe o diff ou um arquivo `*.dev` separado), nunca sobe os serviços, e deixa explícito no guia tudo que **não** roda localmente.
@@ -85,16 +86,21 @@ O hook `.claude/hooks/team-guard.mjs` roda antes de cada ferramenta e bloqueia:
 
 - **Defesa**: não tem ferramenta de edição, e o Bash aceita só uma lista de comandos de leitura.
 - **Product Manager**: só escreve em `product/`, e o Bash aceita só leitura.
-- **Tech Lead**: só edita `specs/`, `docs/`, `design/`, `.specify/` e `CLAUDE.md`.
-- **Nenhum agente** edita as próprias regras nem executa o que chega em produção: push ou merge na branch principal, tags, deploy, publish, `terraform apply`, `prisma migrate deploy` etc. Numa sessão comum, sem agente, os mesmos comandos pedem a sua confirmação.
+- **Tech Lead**: só edita `specs/`, `docs/`, `design/`, `.specify/memory/` e `CLAUDE.md`, também pelo Bash. Não descarta trabalho solto (`reset --hard`, `checkout .`, `clean`).
+- **Especialistas**: não fazem commit, stash, checkout, reset nem merge, e não alteram `specs/` nem `.specify/`.
+- **Nenhum agente** edita as próprias regras (`.claude/agents`, `hooks`, `skills`, `commands`, `rules`, `settings.json` e `verify.json`) nem executa o que chega em produção: push ou merge na branch principal, tags, deploy, publish, `terraform apply`, `prisma migrate deploy` etc. Numa sessão comum, sem agente, os mesmos comandos pedem a sua confirmação.
+
+O hook `.claude/hooks/verify-work.mjs` roda quando um agente construtor termina: se lint ou tipos falharem, ele volta ao trabalho com o erro, até 3 vezes. Entregar `STATUS: parcial` ou `bloqueado` é sempre aceito. Os comandos ficam em `.claude/verify.json`, que o `/architecture` preenche; **vazio, o hook não confere nada**. Para rodar à mão: `node .claude/hooks/verify-work.mjs --run`.
+
+O `.claude/settings.json` também nega a leitura de `.env`, `.env.local`, `.env.production` e `secrets/`, em qualquer sessão.
 
 Os limites entre os que constroem (ex.: `qa` só mexe em teste) são instrução no prompt, não trava.
 
-**Isto evita acidente, não é um cofre.** Um agente com Bash livre ainda pode rodar um script que faça outra coisa. Mantenha as barreiras de verdade: proteção da branch principal no GitHub, `environment` com revisor obrigatório no deploy e nenhuma credencial de produção na máquina.
+**Isto evita acidente, não é um cofre.** Os caminhos escritos pelo Bash são conferidos nos comandos comuns (`>`, `rm`, `cp`, `mv`, `sed -i`...), mas um script ainda pode fazer outra coisa. Mantenha as barreiras de verdade: proteção da branch principal no GitHub, `environment` com revisor obrigatório no deploy e nenhuma credencial de produção na máquina.
 
 Requisitos: Node.js e Claude Code 2.1.295 ou mais novo. **Confie na pasta** ao abrir o projeto: em pasta não confiável o Claude Code ignora os hooks. Sem Node, o hook falha e bloqueia Bash e edição, de propósito.
 
-Para ajustar: comandos de leitura extras vão em `READ_ONLY_COMMANDS` e novos comandos de deploy em `PRODUCTION_COMMANDS`, ambos em `team-guard.mjs`. Teste com `node --test .claude/hooks/team-guard.check.mjs`. Para trocar o modelo de um agente, edite `model:` no arquivo dele.
+Para ajustar: comandos de leitura extras vão em `READ_ONLY_COMMANDS` e novos comandos de deploy em `PRODUCTION_COMMANDS`, ambos em `team-guard.mjs`. Teste com `node --test .claude/hooks/*.check.mjs`. Para trocar modelo, esforço ou limite de turnos de um agente, edite `model:`, `effort:` e `maxTurns:` no arquivo dele.
 
 ### Skills do time
 
@@ -106,7 +112,7 @@ Copiadas pelo `sync-skills.sh`. Cada agente usa as da sua área, quase todas sob
 | `sre` | `slo-implementation` | wshobson/agents |
 | `support` | `debugging-strategies` | wshobson/agents |
 | `performance`, `dba` | `sql-optimization-patterns` | wshobson/agents |
-| `dba` | `postgresql-table-design`, `database-migration` | wshobson/agents |
+| `dba`, `backend` | `postgresql-table-design`, `database-migration` | wshobson/agents |
 | `backend` | `nodejs-backend-patterns`, `api-design-principles` | wshobson/agents |
 | `mobile` | `react-native-architecture` | wshobson/agents |
 | `mobile`, `qa` | `flutter-apply-architecture-best-practices`, `flutter-add-widget-test` | flutter/skills (oficial) |
@@ -228,12 +234,14 @@ claude --agent tech-lead
 
 > | Onda | Quem | Tarefas |
 > |---|---|---|
-> | 1 | `qa` | testes de reserva e pagamento, falhando |
-> | 2 | `dba` | tabelas e trava contra horário duplicado |
-> | 3 | `backend` | reserva, cobrança e aviso de pagamento |
+> | 1 | `qa` | testes de contrato e aceitação da reserva, falhando |
+> | 2 | `backend` | reserva inteira: tabela, trava contra horário duplicado, rota e testes unitários |
+> | 3 | `backend` | pagamento inteiro: cobrança, aviso de pagamento e expiração |
 > | 4 | `frontend` | tela de horários e de pagamento |
 >
-> Fora: `mobile` (a feature é só web).
+> Fora: `mobile` (a feature é só web) e `dba` (tabelas novas e simples).
+
+Repare que o trabalho é dividido por **fatia da feature**, não por cargo: quem faz a rota faz também a tabela e o teste unitário dela. Cada troca de mãos perde informação e custa tokens.
 
 Confira se alguém está sobrando ou faltando. Cada agente a mais custa tempo e tokens.
 
@@ -243,7 +251,7 @@ Confira se alguém está sobrando ou faltando. Cada agente a mais custa tempo e 
 > Cenário: alguém envia um aviso de pagamento falso, porque a assinatura não é conferida.
 > Dono: `backend`
 
-O achado volta para o dono, o `qa` testa de novo e só quem apontou o problema revisa outra vez.
+Os achados ficam em `specs/NNN-<slug>/review.md`. O achado volta para o dono, o `qa` testa de novo e só quem apontou o problema revisa outra vez.
 
 **Seu papel**: responder às perguntas de produto, custo e risco. Para dar um rumo no meio do caminho, fale com o Tech Lead, não com o especialista.
 
@@ -275,9 +283,9 @@ A resposta vira a próxima feature, uma mudança ou uma remoção.
 | Situação | Use |
 |---|---|
 | Ideia nova, dúvida de escopo ou do que fazer primeiro | `/product` |
-| Feature com várias camadas (banco, API, tela) | `/team` |
+| Feature grande, com várias camadas e contrato fechado entre elas | `/team` |
 | Só uma parte da feature | `/team só até T010` |
-| Feature pequena, de uma camada só | `/implement`, depois `/team review` |
+| Qualquer outra feature (o padrão) | `/implement`, que já chama o revisor no fim |
 | Revisar o que você mesmo codou, antes do PR | `/team review` (não precisa de spec) |
 | Investigar um bug relatado | `@agent-support o cliente paga e o pedido continua pendente` |
 | Uma opinião só, em qualquer sessão | `@agent-appsec revise o login` |
@@ -295,9 +303,9 @@ Outros pedidos para o Product Manager:
 
 - **Comece pela defesa.** Num projeto que já existe, rode `/team review` antes de tudo. É barato e mostra se os achados são úteis para você.
 - **Features pequenas.** Se o `/tasks` gerou mais de umas 25 tarefas, divida a feature ou execute por fases com `/team só até T010`.
-- **Guarde o `/team` para quando ele compensa.** Ele abre várias sessões de agente e gasta bem mais tokens que o `/implement`.
+- **Guarde o `/team` para quando ele compensa.** Ele abre várias sessões de agente e gasta várias vezes mais tokens que o `/implement`. Na dúvida, meça com os casos de [`evals/`](evals/README.md).
 - **Uma sessão por etapa.** Conversa longa piora as respostas, e tudo o que importa já está nos arquivos.
-- **Ensine uma vez.** Corrigiu a mesma coisa duas vezes? Escreva em `CLAUDE.md` ou em `architecture.md`, que todos leem.
+- **Ensine uma vez.** Corrigiu a mesma coisa duas vezes? Escreva em `CLAUDE.md` ou em `architecture.md`. Se não pode ter exceção, vire hook ou item do `verify.json`.
 - **Não discuta com o bloqueio.** Se a trava barrou algo que deveria passar, ajuste a lista (ver [O que é trava e o que é combinado](#o-que-é-trava-e-o-que-é-combinado)).
 
 ### Quando algo dá errado
@@ -308,7 +316,9 @@ Outros pedidos para o Product Manager:
 | Tudo é bloqueado, até comandos simples | Falta o Node.js, ou ele não está no `PATH` |
 | "O tech-lead não altera ..." | Você está na sessão errada. Veja a tabela de sessões no começo do tutorial |
 | `/team` diz que falta o `tasks.md` | Rode `/tasks`, ou troque para a branch da feature |
-| A sessão caiu no meio do `/team` | Abra outra e rode `/team` de novo. Ele continua pelas tarefas ainda não marcadas |
+| A sessão caiu no meio do `/team` | Abra outra e rode `/team` de novo. Ele continua pelas tarefas não marcadas e pelos achados abertos do `review.md` |
+| Um agente volta ao trabalho sem parar no lint | O `verify.json` tem uma verificação que já falhava antes. Rode `node .claude/hooks/verify-work.mjs --run` e corrija ou tire o item |
+| O `frontend` em paralelo não acha o `.env` ou as dependências | Ele roda em uma cópia (`.claude/worktrees/`). Liste os arquivos ignorados em `.worktreeinclude`; dependência se instala na cópia |
 | O mesmo problema volta após 2 rodadas | A falha costuma estar na spec ou no plano, não no código. Volte ao `/clarify` ou ao `/plan` |
 | A defesa aponta coisa demais | Peça ao Tech Lead só os bloqueantes e deixe o resto como tarefa futura |
 
@@ -326,11 +336,10 @@ Além dos comandos do fluxo, o kit traz skills de terceiros que cobrem o que vem
 | `idea-validator` | dersi3 | `.claude/skills/` | Antes de tudo: avalia a ideia em 5 dimensões (pagamento comprovado, dor espontânea, lacuna das alternativas grátis, alcance dos compradores, tamanho do MVP) e dá o veredito BUILD / RESHAPE / SKIP (seguir / ajustar / parar) com as evidências. |
 | `pm-skills` | Paweł Huryn | plugin (`phuryn/pm-skills`) | Descoberta da ideia → PRD (`pm-product-discovery`, `pm-product-strategy`, `pm-execution`), ataque às premissas do PRD (pre-mortem, red team) e, com código pronto, checagem antes do lançamento (`pm-ai-shipping`). Os outros plugins do pacote (pesquisa de mercado, analytics, go-to-market, marketing, toolkit) vêm declarados como `false`; troque para `true` se quiser. |
 | `council` | 0xNyk | plugin (`0xNyk/council-of-high-intelligence`) | Decisões de arquitetura com vários lados (repositório único ou vários, lançar agora ou esperar o acabamento): `/council --triad architecture ...`, `/council --triad shipping ...`, `/council --duo ...`. Bom par do `/plan`. |
-| `superpowers` | Jesse Vincent (obra) | plugin (`claude-plugins-official`) | Metodologia base: brainstorming, escrita e execução de planos, TDD, depuração sistemática, subagentes e git worktrees. No kit, os comandos SDD continuam sendo o fluxo (spec → plan → tasks); o superpowers entra como disciplina de execução, principalmente dentro do `/implement`. |
+| `superpowers` | Jesse Vincent (obra) | plugin (`claude-plugins-official`) | Metodologia base: brainstorming, escrita e execução de planos, TDD, depuração sistemática, subagentes e git worktrees. No kit, os comandos SDD continuam sendo o fluxo (spec → plan → tasks); **Vem desligado**: ele manda usar as próprias skills em toda sessão e grava spec e plano em `docs/superpowers/`, o que compete com o `/specify` e o `/plan`. Ligue em `.claude/settings.json` só se for usá-lo no lugar do fluxo do kit. |
 | `frontend-design` | Anthropic | plugin (`claude-plugins-official`) | Telas e componentes: evita interface com cara genérica de IA. Complementa o `/design-import`. |
 | `stripe-best-practices` | Stripe (oficial) | plugin `stripe` (`claude-plugins-official`) | Pagamentos, checkout, assinaturas, webhooks e Connect. Se usar o Stripe CLI, `stripe agent setup` detecta os agentes instalados e configura tudo. |
 | `vercel-react-best-practices` | Vercel | `.claude/skills/` | Projetos React/Next.js: 70 regras de performance priorizadas por impacto, usadas ao escrever ou revisar código. |
-| Karpathy guidelines | Andrej Karpathy (via multica-ai) | seção "Diretrizes de comportamento" em `.specify/templates/agent-file-template.md` | Regras de comportamento do Claude no `CLAUDE.md` do projeto: pensar antes de codar, simplicidade, mudanças cirúrgicas, execução guiada por objetivo. |
 
 Projeto sem pagamento ou sem React? Desligue o plugin `stripe` em `.claude/settings.json` e apague `.claude/skills/vercel-react-best-practices/` — skills não usadas só ocupam contexto.
 
@@ -342,13 +351,18 @@ Projeto sem pagamento ou sem React? Desligue o plugin `stripe` em `.claude/setti
 │   ├── constitution.md         # template da constituição do projeto (princípios)
 │   ├── architecture.md         # NÃO existe até rodar /architecture — arquitetura/convenções do projeto
 │   └── local-dev.md            # NÃO existe até rodar /localdev — como subir o ambiente local
-├── templates/                  # templates de spec, plan, tasks, architecture, design-*, local-dev e do CLAUDE.md
+├── patches/skills/             # ajustes do kit sobre skills de terceiros, reaplicados pelo sync-skills.sh
+├── templates/                  # templates de spec, plan, tasks, review, release, architecture, design-*, local-dev e do CLAUDE.md
 └── scripts/bash/                # scripts que os slash commands chamam (inclui import-design.sh, setup-localdev.sh e sync-skills.sh)
 .claude/commands/                # os 14 slash commands (/constitution, /architecture, /localdev, /design-import, /specify, ..., /product, /team, /commit, /push)
 .claude/skills/                  # skills de terceiros copiadas (grill-me, grill-with-docs, idea-validator, vercel-react-best-practices...)
+.claude/rules/                   # regras carregadas em toda sessão (user-questions.md)
 .claude/agents/                  # o time: tech-lead + 13 especialistas
-.claude/hooks/                   # team-guard: trava de leitura da defesa e portão de produção
-.claude/settings.json            # plugins do kit (superpowers, pm-skills, council, frontend-design, stripe) e o hook do time
+.claude/hooks/                   # team-guard (trava e portão de produção) e verify-work (lint e tipos na entrega)
+.claude/verify.json              # comandos que o verify-work roda; preenchido pelo /architecture
+.claude/settings.json            # plugins do kit, hooks e leitura de .env negada
+.worktreeinclude                 # arquivos ignorados copiados para as cópias de trabalho dos agentes
+evals/                           # casos para medir se uma mudança no kit melhorou algo (pode apagar no seu projeto)
 specs/                           # onde as specs de cada feature são criadas (vazio aqui)
 design/                          # NÃO existe até rodar /design-import — Design System, telas e componentes do projeto
 ```
@@ -364,32 +378,41 @@ design/                          # NÃO existe até rodar /design-import — Des
 cp -r /caminho/para/sdd-kit/.specify ./
 cp -r /caminho/para/sdd-kit/.claude ./
 [ -f .gitattributes ] || cp /caminho/para/sdd-kit/.gitattributes ./   # mantém os scripts em LF no Windows
+cp /caminho/para/sdd-kit/.worktreeinclude ./
+grep -qxF ".claude/worktrees/" .gitignore 2>/dev/null || echo ".claude/worktrees/" >> .gitignore
 mkdir -p specs
 chmod +x .specify/scripts/bash/*.sh
 ```
 
-**Opção C — projeto que já usa uma versão antiga do kit**: copie só o que é do time de agentes.
+**Opção C — projeto que já usa uma versão antiga do kit**: atualize comandos, agentes, hooks, regras e templates. Faça commit antes, para conferir o diff.
 
 ```bash
 # dentro do projeto, com este kit clonado ao lado
 KIT=/caminho/para/sdd-kit
-mkdir -p .claude/agents .claude/hooks .claude/commands .claude/skills
+mkdir -p .claude/agents .claude/hooks .claude/commands .claude/skills .claude/rules .specify/patches
 cp -r $KIT/.claude/agents/. .claude/agents/
 cp -r $KIT/.claude/hooks/. .claude/hooks/
-cp $KIT/.claude/commands/team.md $KIT/.claude/commands/product.md .claude/commands/
+cp -r $KIT/.claude/commands/. .claude/commands/
+cp -r $KIT/.claude/rules/. .claude/rules/
+[ -f .claude/verify.json ] || cp $KIT/.claude/verify.json .claude/
 cp -r $KIT/.claude/skills/. .claude/skills/
-cp $KIT/.specify/templates/release-template.md $KIT/.specify/templates/product-*.md .specify/templates/
+cp -r $KIT/.specify/templates/. .specify/templates/
+cp -r $KIT/.specify/scripts/. .specify/scripts/
+cp -r $KIT/.specify/patches/. .specify/patches/
+rm -f .specify/scripts/bash/update-agent-context.sh .claude/skills/vercel-react-best-practices/AGENTS.md
+cp $KIT/.worktreeinclude ./
+grep -qxF ".claude/worktrees/" .gitignore 2>/dev/null || echo ".claude/worktrees/" >> .gitignore
 ```
 
-Depois junte a chave `hooks` do `.claude/settings.json` do kit no do projeto. **Sem ela, a trava não funciona.**
+Depois junte as chaves `hooks`, `permissions` e `worktree` do `.claude/settings.json` do kit no do projeto, e deixe `superpowers` como `false`. **Sem `hooks`, a trava não funciona.** Apague do `CLAUDE.md` o bloco entre `SDD:AUTO-GERADO:INICIO` e `FIM`, que não é mais atualizado, e rode `/architecture` para preencher o `verify.json`.
 
-Nas opções A e B, crie o `CLAUDE.md` do projeto a partir do template, para as diretrizes de comportamento valerem desde o início (o `/plan` depois só acrescenta o bloco auto-gerado):
+Nas opções A e B, crie o `CLAUDE.md` do projeto a partir do template, e o `/architecture` preenche os comandos de teste e lint:
 
 ```bash
 [ -f CLAUDE.md ] || cp .specify/templates/agent-file-template.md CLAUDE.md
 ```
 
-Se o projeto já tinha um `.claude/settings.json`, junte as chaves `extraKnownMarketplaces`, `enabledPlugins` e `hooks` do kit nele em vez de sobrescrever.
+Se o projeto já tinha um `.claude/settings.json`, junte as chaves `extraKnownMarketplaces`, `enabledPlugins`, `permissions`, `worktree` e `hooks` do kit nele em vez de sobrescrever.
 
 Depois, dentro de uma sessão do Claude Code no projeto:
 
@@ -416,7 +439,7 @@ Depois, dentro de uma sessão do Claude Code no projeto:
 - `git`
 - `bash` (os scripts em `.specify/scripts/bash/` usam apenas bash/coreutils padrão)
 - Claude Code
-- Node.js (para o hook do time de agentes)
+- Node.js (para os hooks)
 - Opcional: [Stripe CLI](https://docs.stripe.com/stripe-cli), se o projeto usar Stripe
 
 ## Por que sem CLI/bootstrap script
