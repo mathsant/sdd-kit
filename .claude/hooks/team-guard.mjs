@@ -3,8 +3,10 @@
 //
 // 1. Defense agents are read-only: no edits, and Bash limited to an allowlist.
 // 2. The tech lead and the product manager only write planning/docs files, never code.
-// 3. No agent edits the guard rails themselves (agents, hooks, settings).
-// 4. No agent ships to production. Outside an agent, the same action asks for confirmation.
+// 3. No agent edits the guard rails (agents, hooks, skills, commands, rules, settings), and
+//    specialists do not edit the specs they are measured against.
+// 4. Specialists do not commit or rewrite the working tree: only the tech lead does.
+// 5. No agent ships to production. Outside an agent, the same action asks for confirmation.
 //
 // This is a safety net against mistakes, not a sandbox: a script written by a builder
 // can still do anything your shell can. Keep production credentials and branch
@@ -16,10 +18,16 @@ import path from "node:path";
 const READ_ONLY = new Set(["appsec", "code-reviewer", "sre", "support", "performance"]);
 // Agents that plan instead of building: each one writes only to its own paths.
 const PLANNERS = {
-  "tech-lead": { writable: ["specs/", "docs/", "design/", ".specify/", "CLAUDE.md"], hint: "Delegue ao dono: dba, backend, frontend, mobile, devops, qa ou tech-writer." },
+  "tech-lead": { writable: ["specs/", "docs/", "design/", ".specify/memory/", "CLAUDE.md"], hint: "Delegue ao dono: dba, backend, frontend, mobile, devops, qa ou tech-writer." },
   "product-manager": { writable: ["product/"], readOnlyBash: true, hint: "Escreva só em product/ e entregue o resto como recomendação ao tech-lead ou ao humano." },
 };
-const PROTECTED_PATHS = [".claude/agents/", ".claude/hooks/", ".claude/settings.json", ".claude/settings.local.json"];
+// Everyone else who builds. They share the working tree, so git history is not theirs to touch.
+const SPECIALISTS = new Set(["dba", "backend", "frontend", "mobile", "devops", "qa", "tech-writer"]);
+const PROTECTED_PATHS = [
+  ".claude/agents/", ".claude/hooks/", ".claude/skills/", ".claude/commands/", ".claude/rules/",
+  ".claude/settings.json", ".claude/settings.local.json", ".claude/verify.json",
+];
+const SPEC_PATHS = ["specs/", ".specify/"];
 const PROTECTED_BRANCHES = /^(main|master|production|prod|release([/-].*)?)$/;
 const WRITE_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 
@@ -197,6 +205,8 @@ const READ_ONLY_COMMANDS = {
       "echo", "printf", "jq", "basename", "dirname", "realpath", "readlink", "which", "test", "[", "true", "false"].map((c) => [c, any]),
   ),
   rg: without(/^--pre/, /^--hostname-bin/),
+  // Only `sed -n 10,40p file`: any other script could write files or run commands.
+  sed: (args) => args[0] === "-n" && /^\d+(,(\d+|\$))?p$/.test(args[1] ?? "") && !args.slice(2).some((a) => a.startsWith("-")),
   sort: without(/^-\w*o/, /^--o/, /^--compress-program/),
   tree: without(/^-\w*o/, /^--output/),
   file: without(/^-\w*C/, /^--compile/),
@@ -221,6 +231,105 @@ export function readOnlyViolation(source) {
     // The command must be bare: no path, env prefix or wrapper that could change what runs.
     if (!Object.hasOwn(READ_ONLY_COMMANDS, command)) return `\`${command}\` não está na lista de comandos de leitura`;
     if (!READ_ONLY_COMMANDS[command](args)) return `\`${[command, ...args].join(" ").slice(0, 80)}\` pode alterar algo`;
+  }
+  return null;
+}
+
+// ---------- files written by shell commands ----------
+
+// Commands that write or remove the files named in their arguments. Best effort: a script
+// can always write something this does not see.
+const last = (files) => files.slice(-1);
+const FILE_WRITERS = {
+  rm: (f) => f, rmdir: (f) => f, unlink: (f) => f, touch: (f) => f, truncate: (f) => f, tee: (f) => f, mv: (f) => f,
+  cp: last, ln: last, install: last, rsync: last,
+  chmod: (f) => f.slice(1), chown: (f) => f.slice(1),
+  dd: (_, args) => args.filter((a) => a.startsWith("of=")).map((a) => a.slice(3)),
+  sed: (f, args) => {
+    if (!args.some((a) => /^(-[a-zA-Z]*i|--in-place)/.test(a))) return [];
+    return args.some((a) => /^(-e|-f|--expression|--file)/.test(a)) ? f : f.slice(1);
+  },
+};
+
+// Absolute paths a command line writes to, including inside $(...) and `bash -c`.
+function shellWrites(source, cwd, depth = 0) {
+  if (depth > 5) return [];
+  const { segments, nested, redirects } = parseShell(source);
+  const targets = redirects.filter((t) => t && !t.startsWith("&") && !t.startsWith("/dev/")).map((t) => path.resolve(cwd, t));
+  let dir = cwd;
+  for (const segment of segments) {
+    const [command, ...args] = unwrap(segment);
+    if (command === "cd" && args[0]) {
+      dir = path.resolve(dir, args[0]);
+      // Redirects are not tied to a segment, so also read them from the new directory.
+      targets.push(...redirects.filter((t) => t && !/^(&|\/dev\/)/.test(t)).map((t) => path.resolve(dir, t)));
+    } else if (command && Object.hasOwn(FILE_WRITERS, command)) {
+      const files = args.filter((a) => !a.startsWith("-"));
+      targets.push(...FILE_WRITERS[command](files, args).map((t) => path.resolve(dir, t)));
+    } else if (command === "git" && ["rm", "mv"].includes(args[0])) {
+      targets.push(...args.slice(1).filter((a) => !a.startsWith("-")).map((t) => path.resolve(dir, t)));
+    } else if (["bash", "sh", "zsh", "dash"].includes(command)) {
+      const at = args.findIndex((a) => /^-\w*c\w*$/.test(a));
+      if (at >= 0 && args[at + 1]) targets.push(...shellWrites(args[at + 1], dir, depth + 1));
+    } else if (command === "eval") targets.push(...shellWrites(args.join(" "), dir, depth + 1));
+  }
+  for (const inner of nested) targets.push(...shellWrites(inner, dir, depth + 1));
+  return targets;
+}
+
+// Path relative to the checkout. An agent isolated in .claude/worktrees/<name>/ works on a
+// copy of the repository, so the same rules apply from that root.
+function repoRelative(projectDir, target) {
+  const relative = path.relative(projectDir, target).replace(/\\/g, "/");
+  return relative.replace(/^\.claude\/worktrees\/[^/]+(\/|$)/, "");
+}
+
+const isWithin = (relative, list) =>
+  list.some((p) => (p.endsWith("/") ? `${relative}/`.toLowerCase().startsWith(p.toLowerCase()) : relative.toLowerCase() === p.toLowerCase()));
+
+// True when the target is inside one of the paths, is a parent of one, or is a glob matching one.
+function touches(relative, list) {
+  if (isWithin(relative, list)) return true;
+  if (relative === "") return true;
+  const glob = relative
+    .split("/")
+    .map((part) => (/^[*?]/.test(part) ? "(?!\\.)" : "") + part.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]"))
+    .join("/");
+  const pattern = new RegExp(`^${glob}(/|$)`, "i");
+  return list.some((p) => pattern.test(p.replace(/\/$/, "")));
+}
+
+// ---------- git for agents ----------
+
+const gitCommands = (source) => allCommands(source).filter((t) => t[0] === "git").map((t) => t.slice(1));
+
+function gitSubcommand(args) {
+  let rest = [...args];
+  while (rest[0]?.startsWith("-")) rest = rest.slice(rest[0] === "-C" || rest[0] === "-c" ? 2 : 1);
+  return rest;
+}
+
+// Specialists may look at git and stage files; everything else can lose a teammate's work.
+function specialistGitViolation(source) {
+  for (const args of gitCommands(source)) {
+    const rest = gitSubcommand(args);
+    if (["add", "mv", "rm", "fetch", "clone", "apply", "check-ignore", "ls-remote", "--version"].includes(rest[0]) || !rest.length) continue;
+    if (!gitReadOnly(rest)) return `git ${rest.join(" ")}`.slice(0, 80);
+  }
+  return null;
+}
+
+// The tech lead commits and merges, but does not throw away uncommitted work.
+function discardsWork(source) {
+  for (const args of gitCommands(source)) {
+    const [sub, ...params] = gitSubcommand(args);
+    const discards =
+      (sub === "reset" && params.some((p) => ["--hard", "--merge", "--keep"].includes(p))) ||
+      (sub === "clean" && params.some((p) => /^(-[a-zA-Z]*f|--force)/.test(p))) ||
+      (sub === "checkout" && params.some((p) => ["--", ".", "-f", "--force"].includes(p))) ||
+      (sub === "restore" && !(params.includes("--staged") && !params.includes("--worktree"))) ||
+      (sub === "stash" && ["drop", "clear"].includes(params[0]));
+    if (discards) return `git ${[sub, ...params].join(" ")}`.slice(0, 80);
   }
   return null;
 }
@@ -311,6 +420,9 @@ function isProductionMcpTool(tool) {
 
 // ---------- decision ----------
 
+const GUARD_RAILS = "Agentes não editam as próprias regras (.claude/: agents, hooks, skills, commands, rules, settings e verify.json). Proponha a mudança ao humano.";
+const SPECS = "Especialistas não alteram specs/ nem .specify/. Se a spec, o plano ou o contrato precisa mudar, pare e peça ao tech-lead no relatório.";
+
 export function decide(input, projectDir) {
   const { tool_name: tool, tool_input: params = {}, agent_type: agent } = input;
   const cwd = input.cwd || projectDir;
@@ -329,12 +441,31 @@ export function decide(input, projectDir) {
   }
 
   const planner = agent && Object.hasOwn(PLANNERS, agent) ? PLANNERS[agent] : null;
+  const isShell = tool === "Bash" || tool === "PowerShell";
   if (agent && WRITE_TOOLS.has(tool)) {
-    const target = path.resolve(cwd, params.file_path ?? params.notebook_path ?? "");
-    const relative = path.relative(projectDir, target).replace(/\\/g, "/");
-    const within = (list) => list.some((p) => (p.endsWith("/") ? relative.toLowerCase().startsWith(p.toLowerCase()) : relative.toLowerCase() === p.toLowerCase()));
-    if (within(PROTECTED_PATHS)) return deny("Agentes não editam as próprias regras (.claude/agents, hooks e settings). Proponha a mudança ao humano.");
-    if (planner && !within(planner.writable)) return deny(`O ${agent} não altera ${relative}. ${planner.hint}`);
+    const relative = repoRelative(projectDir, path.resolve(cwd, params.file_path ?? params.notebook_path ?? ""));
+    if (isWithin(relative, PROTECTED_PATHS)) return deny(GUARD_RAILS);
+    if (SPECIALISTS.has(agent) && isWithin(relative, SPEC_PATHS)) return deny(SPECS);
+    if (planner && !isWithin(relative, planner.writable)) return deny(`O ${agent} não altera ${relative}. ${planner.hint}`);
+  }
+
+  if (agent && isShell && !planner?.readOnlyBash) {
+    const command = params.command ?? "";
+    for (const target of shellWrites(command, cwd)) {
+      const relative = repoRelative(projectDir, target);
+      if (relative.startsWith("..") || path.isAbsolute(relative)) continue; // outside the project, e.g. /tmp
+      if (touches(relative, PROTECTED_PATHS)) return deny(GUARD_RAILS);
+      if (SPECIALISTS.has(agent) && touches(relative, SPEC_PATHS)) return deny(SPECS);
+      if (planner && !isWithin(relative, planner.writable)) return deny(`O ${agent} não altera ${relative}. ${planner.hint}`);
+    }
+    if (SPECIALISTS.has(agent)) {
+      const violation = specialistGitViolation(command);
+      if (violation) return deny(`Só o tech-lead mexe no histórico e na árvore de trabalho. Bloqueado: ${violation}. Deixe os arquivos alterados no lugar e informe no relatório.`);
+    }
+    if (agent === "tech-lead") {
+      const violation = discardsWork(command);
+      if (violation) return deny(`Isto descarta trabalho não commitado dos agentes. Bloqueado: ${violation}. Devolva ao dono ou peça ao humano.`);
+    }
   }
 
   if (planner?.readOnlyBash && (tool === "Bash" || tool === "PowerShell")) {
