@@ -30,6 +30,7 @@ $ARGUMENTS
    - O `spec.md` é redigido em português (é documento do fluxo, não código). Mas qualquer identificador técnico que a spec introduza — nome de entidade, campo, evento, estado — já deve ser nomeado em **inglês**, para bater com a regra fixa do kit ("Idioma do código: inglês", na constituição) quando `/plan` e `/implement` transformarem isso em código.
 
 4. **Regra crítica — dúvida bloqueia, não marca e segue**: este é o momento mais importante do fluxo SDD. Sempre que você tiver qualquer dúvida real sobre o que a feature deve fazer (ambiguidade de comportamento, escopo indefinido, requisito que admite mais de uma interpretação, regra de negócio não dada), **pare e pergunte ao usuário** (com opções de resposta + campo de texto livre, conforme a "Regra de perguntas"), uma pergunta por vez, e espere a resposta antes de continuar escrevendo a spec.
+   - Regra de comportamento que você ia deduzir, mesmo que pareça consequência de uma resposta anterior, é dúvida: pergunte antes de escrevê-la.
    - Não existe limite de perguntas — se surgirem 10 dúvidas reais, faça as 10. Preferir poucas perguntas nunca é motivo para assumir uma resposta.
    - Não use `[NEEDS CLARIFICATION: ...]` como forma de "seguir em frente apesar da dúvida" — use a pergunta direta na conversa como primeira linha de ação. O marcador só deve aparecer no `spec.md` se, excepcionalmente, o usuário pedir explicitamente para deixar algo em aberto para decidir depois.
    - Depois de cada resposta, incorpore-a imediatamente no requisito/cenário afetado e continue preenchendo a spec.
@@ -48,6 +49,6 @@ $ARGUMENTS
    - **Não** copie layout, tokens, cores ou detalhes visuais para o `spec.md` — o design continua sendo referência à parte; o `spec.md` só descreve comportamento. O design nunca sobrepõe a spec: se algo no design contradisser um requisito, a spec vence e a divergência deve ser anotada.
    - Se `design/` não existir ou a feature não tiver UI, pule este passo sem comentar.
 
-8. Reporte ao usuário: branch criada, caminho do spec.md, um resumo das decisões tomadas nas perguntas feitas, a Definição de Pronto registrada e — se o passo 7 se aplicou — quais telas do catálogo foram vinculadas a esta feature. A spec só deve chegar a este ponto sem `[NEEDS CLARIFICATION]` pendente — se algum ficou (por pedido explícito do usuário), avise que `/clarify` pode ser rodado depois para revisitá-lo. Caso contrário, já pode seguir direto para `/plan`.
+8. O relatório final não traz lista de pontos "para revisar": se algo precisa da confirmação do usuário, pergunte com opções antes de reportar. Reporte ao usuário: branch criada, caminho do spec.md, um resumo das decisões tomadas nas perguntas feitas, a Definição de Pronto registrada e — se o passo 7 se aplicou — quais telas do catálogo foram vinculadas a esta feature. A spec só deve chegar a este ponto sem `[NEEDS CLARIFICATION]` pendente — se algum ficou (por pedido explícito do usuário), avise que `/clarify` pode ser rodado depois para revisitá-lo. Caso contrário, já pode seguir direto para `/plan`.
 
 Não crie `plan.md` nem toque em código de implementação neste comando.

@@ -46,6 +46,8 @@ Preencha `architecture.md` completo, incluindo a tabela "Onde cada tipo de códi
 2. Confirme com `node .claude/hooks/verify-work.mjs --run`, se as dependências já estiverem instaladas. Se falhar por erro que já existia no código, mostre ao usuário e pergunte se o item entra mesmo assim: enquanto falhar, ele devolve todo agente construtor.
 3. **`CLAUDE.md`**: se não existir, crie a partir de `.specify/templates/agent-file-template.md`. Preencha a seção "Comandos" com os comandos reais, inclusive o de rodar um teste só. Não copie stack nem árvore de pastas para lá: isso fica em `architecture.md`.
 
+4. **`.gitignore`**: garanta que as pastas geradas pela stack (dependências, build, cobertura) e os arquivos locais (`.env`, banco de dados local) estejam ignorados. Acrescente o que faltar, sem remover linhas.
+
 ### Passo 5 — Reportar
 
 Diga ao usuário: se a arquitetura foi detectada ou definida do zero, um resumo das decisões/convenções principais, e que `/plan` e `/tasks` agora vão seguir esse arquivo automaticamente.

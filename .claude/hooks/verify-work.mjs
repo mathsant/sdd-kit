@@ -55,8 +55,12 @@ function countBlock(agentId) {
   return count;
 }
 
+// Only a line that starts with STATUS counts, and the last one wins: a report may quote the
+// hook message, which mentions "STATUS: parcial" in the middle of a sentence.
+const reportedStatus = (report) => [...(report ?? "").matchAll(/^[ \t*#_`-]*STATUS[*_`]*:[ \t*_`]*(\S+)/gim)].at(-1)?.[1] ?? "";
+
 export function onSubagentStop(input) {
-  if (/STATUS:\W*(parcial|bloqueado)/i.test(input.last_assistant_message ?? "")) return null;
+  if (/^(parcial|bloqueado)/i.test(reportedStatus(input.last_assistant_message))) return null;
   const root = git(input.cwd, "rev-parse", "--show-toplevel") || process.env.CLAUDE_PROJECT_DIR || input.cwd;
   // Skip only when git confirms nothing changed. Without git there is no way to know, so check.
   if (git(root, "status", "--porcelain") === "") return null;

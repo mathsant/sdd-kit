@@ -38,6 +38,12 @@ test("an honest partial or blocked report is accepted", () => {
   for (const status of ["STATUS: parcial", "**STATUS:** bloqueado"]) assert.equal(stop(project([bad]), { last_assistant_message: status }), null);
 });
 
+test("quoting the hook message does not skip the checks", () => {
+  const dir = project([bad]);
+  for (const report of ['O hook pediu "STATUS: parcial" em caso de falha.\nSTATUS: concluído', 'STATUS: concluído\nO hook disse: entregue com "STATUS: parcial".', "STATUS: parcial\nCorrigido.\nSTATUS: concluído"])
+    assert.equal(stop(dir, { last_assistant_message: report })?.decision, "block", report);
+});
+
 test("checks can be limited to some agents and run from a subdirectory", () => {
   assert.equal(stop(project([{ ...bad, agents: ["frontend"] }])), null);
   const dir = project([bad]);

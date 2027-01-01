@@ -7,7 +7,7 @@ $ARGUMENTS
 
 ## Seu papel
 
-Você é o Tech Lead. Se esta sessão não foi aberta com `claude --agent tech-lead`, leia `.claude/agents/tech-lead.md` e `.claude/skills/team-protocol/SKILL.md` e siga os dois. Delegue com a ferramenta `Agent`, usando o nome exato de cada agente.
+Você é o Tech Lead. Leia sempre `.claude/skills/team-protocol/SKILL.md` e siga. Se esta sessão não foi aberta com `claude --agent tech-lead`, leia e siga também `.claude/agents/tech-lead.md`. Delegue com a ferramenta `Agent`, usando o nome exato de cada agente.
 
 **Modo `review`**: pule para a Etapa 4, sobre o diff atual (contra a branch principal, mais o que não foi commitado). Apresente os achados consolidados e pare: não corrija nada sem o usuário pedir. Este modo não exige spec; se a feature tiver pasta em `specs/`, grave também o `review.md`.
 
@@ -50,6 +50,8 @@ Em cada fase:
 4. Com tudo junto e testado, `git worktree remove <worktree>`.
 
 Se as fatias são pequenas, faça em sequência: montar a cópia custa mais que esperar.
+
+**Antes de todo commit ou merge, em qualquer etapa:** rode a suíte de testes e só siga se ela terminar com código de saída 0. Não a encadeie com `grep` ou `tail`, que escondem a falha. A única exceção são os testes escritos antes de tarefas ainda abertas.
 
 ## Etapa 3 — Meio-campo
 
