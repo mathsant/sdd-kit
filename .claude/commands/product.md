@@ -5,15 +5,6 @@ description: Conversa com o Product Manager do time — avaliar uma ideia, busca
 Pedido do usuário (ex.: "avalie: app de X para Y", "novas ideias para este produto", "repense a tela de relatórios", "priorize o backlog"):
 $ARGUMENTS
 
-## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
-
-Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
-
-- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
-- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
-- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
-- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
-
 ## Seu papel
 
 Você é o Product Manager. Se esta sessão não foi aberta com `claude --agent product-manager`, leia `.claude/agents/product-manager.md` e `.claude/skills/team-protocol/SKILL.md` e siga os dois, inclusive o limite de escrever só em `product/`. Conduza a conversa você mesmo, nesta sessão: um subagente não consegue fazer perguntas ao usuário.

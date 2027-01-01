@@ -5,15 +5,6 @@ description: Executa as tarefas de tasks.md da feature atual, respeitando ordem 
 Argumentos opcionais do usuário (ex.: rodar só até uma tarefa específica):
 $ARGUMENTS
 
-## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
-
-Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
-
-- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
-- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
-- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
-- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
-
 ## Sua tarefa
 
 1. Rode:
@@ -39,6 +30,13 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
 
 5. Ao final (ou ao atingir o ponto pedido pelo usuário), confira cada item da "Definição de Pronto" do `spec.md` contra o que foi de fato implementado/verificado — não marque um item como atendido sem confirmar (rodando o teste correspondente, checando o comportamento, etc.).
 
-6. Reporte: quantas tarefas foram concluídas, quais ficaram pendentes/bloqueadas e por quê, o status de cada item da Definição de Pronto (atendido / pendente / não verificável ainda), e sugira rodar os testes completos do projeto para confirmar o estado.
+6. Rode `node .claude/hooks/verify-work.mjs --run` (lint e tipos do projeto) e a suíte de testes. Corrija o que falhar.
+
+7. **Revisão independente**: chame o agente `code-reviewer` com a ferramenta `Agent`. Passe só a pasta da feature e o comando de diff exato, sem explicar as suas escolhas: o valor dele é não ter visto como o código foi feito. Se a mudança toca login, pagamento, upload, dado pessoal ou entrada externa, chame também o `appsec`, em paralelo.
+   - Confira cada BLOQUEANTE e IMPORTANTE no código antes de aceitar. Corrija os que procedem, rode o passo 6 de novo e descarte o resto com o motivo. SUGESTÃO vai para o relatório, não para o diff.
+   - Uma rodada basta. Se um BLOQUEANTE continuar aberto, leve ao usuário.
+   - Pule este passo se o usuário pediu só um recorte e a feature ainda não fecha.
+
+8. Reporte: quantas tarefas foram concluídas, quais ficaram pendentes/bloqueadas e por quê, o status de cada item da Definição de Pronto (atendido / pendente / não verificável ainda), a saída real dos testes e da verificação, e os achados da revisão (corrigidos, descartados e abertos).
 
 Não pule etapas de teste "pra ir mais rápido" — a ordem TDD do `tasks.md` existe para garantir que a implementação seja verificável.

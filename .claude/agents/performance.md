@@ -3,6 +3,7 @@ name: performance
 description: Defesa, somente leitura. Procura gargalos no diff — consultas, N+1, laços, bundle, renderização, memória. Usar quando a mudança toca listagem, consulta, processamento em lote, tela pesada ou caminho muito acessado.
 tools: Read, Grep, Glob, Bash, Skill
 model: inherit
+maxTurns: 60
 color: red
 skills:
   - team-protocol

@@ -5,15 +5,6 @@ description: Detecta (ou define, se o projeto for novo) a arquitetura e as conve
 Argumentos opcionais do usuário (ex.: contexto já dado sobre a stack desejada):
 $ARGUMENTS
 
-## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
-
-Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
-
-- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
-- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
-- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
-- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
-
 ## Sua tarefa
 
 O objetivo é produzir `.specify/memory/architecture.md` a partir de `.specify/templates/architecture-template.md`, com a estrutura e as convenções que `/plan` e `/tasks` vão seguir dali em diante. Rode isso **uma vez por projeto**, no começo (logo após `/constitution`), e de novo só se a arquitetura mudar de verdade.
@@ -45,7 +36,17 @@ Verifique, além de `.specify/`, `.claude/` e `specs/` (que são do próprio kit
 
 Preencha `architecture.md` completo, incluindo a tabela "Onde cada tipo de código novo deve ir" com caminhos concretos (não deixe placeholders genéricos) — é essa tabela que `/tasks` vai usar depois para decidir os caminhos de arquivo de cada tarefa.
 
-### Passo 4 — Reportar
+### Passo 4 — Registrar como conferir o trabalho
+
+1. **`.claude/verify.json`**: preencha `checks` com os comandos rápidos que dizem se o código está são (lint e tipos). O hook `verify-work.mjs` roda essa lista quando um agente construtor diz que terminou, e o `/implement` roda no fim. Cada item:
+   ```json
+   { "name": "types", "command": "pnpm tsc --noEmit", "directory": "apps/api", "agents": ["backend", "dba"] }
+   ```
+   `directory` (padrão: raiz) e `agents` (padrão: todos) são opcionais e servem para monorepo. **Não inclua a suíte de testes**: os testes escritos antes da implementação devem falhar. Use só comando que existe no projeto; em projeto novo, sem nada instalado, deixe `[]` e avise que precisa rodar este passo de novo depois do setup.
+2. Confirme com `node .claude/hooks/verify-work.mjs --run`, se as dependências já estiverem instaladas. Se falhar por erro que já existia no código, mostre ao usuário e pergunte se o item entra mesmo assim: enquanto falhar, ele devolve todo agente construtor.
+3. **`CLAUDE.md`**: se não existir, crie a partir de `.specify/templates/agent-file-template.md`. Preencha a seção "Comandos" com os comandos reais, inclusive o de rodar um teste só. Não copie stack nem árvore de pastas para lá: isso fica em `architecture.md`.
+
+### Passo 5 — Reportar
 
 Diga ao usuário: se a arquitetura foi detectada ou definida do zero, um resumo das decisões/convenções principais, e que `/plan` e `/tasks` agora vão seguir esse arquivo automaticamente.
 

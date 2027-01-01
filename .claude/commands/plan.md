@@ -5,15 +5,6 @@ description: Gera o plano técnico de implementação (pesquisa, design, contrat
 Contexto/restrições técnicas adicionais fornecidas pelo usuário (opcional):
 $ARGUMENTS
 
-## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
-
-Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
-
-- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
-- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
-- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
-- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
-
 ## Sua tarefa
 
 1. Rode:
@@ -41,7 +32,6 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
    - Gere contratos de API/interface em `CONTRACTS_DIR/` a partir dos Requisitos Funcionais.
    - Escreva `QUICKSTART_FILE` com os passos manuais para validar a feature.
    - **Mapeamento de telas contra `design/` (só se `design/` existir e a feature tiver UI)**: para cada tela desta feature (as vinculadas no `design/manifest.md`), mapeie a tela a uma rota/página concreta; liste os componentes de `design/components.md` que ela usa, marcando quais já existem no código (reusar) e quais faltam (criar); referencie o `design/screens/<tela>.md` e o `design/tokens.*` como fonte visual — **não** redefina cores, espaçamento ou tipografia à mão no plano. Registre em `research.md` quais telas do catálogo esta feature cobre e qualquer divergência entre o design e a spec (a spec vence; a divergência fica anotada).
-   - Rode `.specify/scripts/bash/update-agent-context.sh` para propagar a stack decidida ao `CLAUDE.md` do projeto.
 
    **Fase 2 — descrição da abordagem de tarefas**: só descreva a estratégia que o `/tasks` vai seguir. **Não gere `tasks.md` neste comando.**
 

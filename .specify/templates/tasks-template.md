@@ -23,6 +23,8 @@ Cada tarefa referencia o(s) caminho(s) de arquivo exato(s) a criar/editar.
 
 ## Fase 3.3: Implementação Core (somente após os testes acima estarem falhando)
 
+*Cada tarefa inclui o teste unitário do que ela cria.*
+
 - [ ] T007 [P] Modelo [Entidade 1] em `[caminho]`
 - [ ] T008 [P] Modelo [Entidade 2] em `[caminho]`
 - [ ] T009 Serviço [Nome] em `[caminho]` (depende de T007/T008)
@@ -37,16 +39,15 @@ Cada tarefa referencia o(s) caminho(s) de arquivo exato(s) a criar/editar.
 
 ## Fase 3.5: Polimento
 
-- [ ] T015 [P] Testes unitários para [componente] em `[caminho]`
-- [ ] T016 Rodar `quickstart.md` manualmente e confirmar todos os passos
-- [ ] T017 [P] Atualizar documentação relevante
-- [ ] T018 Remover duplicação, revisar nomes, revisar performance
+- [ ] T015 Rodar `quickstart.md` manualmente e confirmar todos os passos
+- [ ] T016 [P] Atualizar documentação relevante
+- [ ] T017 Remover duplicação, revisar nomes, revisar performance
 
 ## Dependências
 
 - Testes (T004-T006) antes de Implementação Core (T007-T011)
 - T007/T008 antes de T009; T009 antes de T010
-- Implementação antes de Polimento (T015-T018)
+- Implementação antes de Polimento (T015-T017)
 
 ## Exemplo de execução em paralelo
 

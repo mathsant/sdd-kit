@@ -3,6 +3,8 @@ name: support
 description: Defesa, somente leitura. Olha a mudança pelo lado de quem usa e de quem atende — mensagens de erro, becos sem saída, diagnóstico de bugs relatados. Usar para triar bugs e antes de liberar algo que o usuário final vê.
 tools: Read, Grep, Glob, Bash, Skill
 model: sonnet
+effort: medium
+maxTurns: 60
 color: red
 skills:
   - team-protocol

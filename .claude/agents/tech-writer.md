@@ -3,6 +3,8 @@ name: tech-writer
 description: Meio-campo. Escreve e atualiza README, docs de API, changelog, runbook e notas de versão a partir do código real. Usar quando a feature muda comportamento, API, configuração ou operação.
 disallowedTools: Agent
 model: sonnet
+effort: medium
+maxTurns: 60
 color: yellow
 skills:
   - team-protocol

@@ -7,15 +7,6 @@ $ARGUMENTS
 
 **Nota**: o `/specify` já pergunta qualquer dúvida real no momento em que escreve a spec, então normalmente ela já chega aqui sem pendências. Use este comando para uma segunda passada de revisão, para reabrir uma spec antiga, ou quando o usuário quiser revisitar uma decisão já tomada.
 
-## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
-
-Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
-
-- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
-- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
-- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
-- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
-
 ## Sua tarefa
 
 1. Rode:
@@ -28,7 +19,7 @@ Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser fei
 
 3. Priorize até 5 perguntas de maior impacto (as que mais mudam o design se respondidas diferente). Não pergunte sobre detalhes triviais.
 
-4. Faça **uma pergunta por vez**, aguardando a resposta do usuário antes de seguir para a próxima. Siga a "Regra de perguntas" acima: sempre com opções de resposta + campo de texto livre.
+4. Faça **uma pergunta por vez**, aguardando a resposta do usuário antes de seguir para a próxima. Siga a "Regra de perguntas" do kit (`.claude/rules/user-questions.md`): sempre com opções de resposta + campo de texto livre.
 
 5. Depois de cada resposta:
    - Remova o marcador `[NEEDS CLARIFICATION: ...]` correspondente do corpo da spec, se existir, e ajuste o requisito/cenário afetado com a informação nova.

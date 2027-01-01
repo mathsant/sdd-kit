@@ -3,6 +3,7 @@ name: devops
 description: Meio-campo. Cuida de CI/CD, containers, ambientes, configuração e scripts de infraestrutura. Usar para pipeline, Dockerfile, IaC, variáveis de ambiente e preparar a liberação — nunca para executar deploy de produção.
 disallowedTools: Agent
 model: inherit
+maxTurns: 150
 color: yellow
 skills:
   - team-protocol

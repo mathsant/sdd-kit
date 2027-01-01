@@ -5,60 +5,70 @@ description: Executa a feature atual com o time de agentes (ataque, meio-campo e
 Argumentos opcionais do usuário (`review` = só a defesa no diff atual; ou um recorte, ex.: "só até T010"):
 $ARGUMENTS
 
-## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
-
-Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
-
-- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
-- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
-- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
-- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
-
 ## Seu papel
 
 Você é o Tech Lead. Se esta sessão não foi aberta com `claude --agent tech-lead`, leia `.claude/agents/tech-lead.md` e `.claude/skills/team-protocol/SKILL.md` e siga os dois. Delegue com a ferramenta `Agent`, usando o nome exato de cada agente.
 
-**Modo `review`**: pule para a Etapa 4, sobre o diff atual (contra a branch principal, mais o que não foi commitado). Apresente os achados consolidados e pare: não corrija nada sem o usuário pedir. Este modo não exige spec.
+**Modo `review`**: pule para a Etapa 4, sobre o diff atual (contra a branch principal, mais o que não foi commitado). Apresente os achados consolidados e pare: não corrija nada sem o usuário pedir. Este modo não exige spec; se a feature tiver pasta em `specs/`, grave também o `review.md`.
 
 ## Etapa 1 — Escalação
 
-1. Rode:
+1. **Vale o time?** Se a feature cabe em uma camada ou tem poucas tarefas, diga isso e recomende o `/implement`, que já termina com revisão independente. Time custa várias vezes mais tokens.
+2. Rode:
    ```
    .specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks
    ```
    Se faltar `tasks.md`, avise o usuário para rodar `/tasks` primeiro.
-2. Leia `spec.md`, `plan.md`, `tasks.md` e `contracts/`. Se a feature tiver tela, veja também `design/`.
+3. Leia `spec.md`, `plan.md`, `tasks.md` e `contracts/`. Se a feature tiver tela, veja também `design/`.
    - Se já houver tarefas `[x]`, é uma retomada: confira no `git log` e nos testes se elas estão mesmo prontas, continue pelas abertas e mantenha os donos já anotados.
-3. Dê um dono a cada tarefa, anotando no fim da linha do `tasks.md`: `- [ ] T009 Create ... (@backend)`. Tarefas de teste são do `qa`.
-4. Mostre a escalação e as ondas de execução em uma tabela curta: quem joga, em que ordem, quem ficou de fora. Confirme com o usuário antes de começar.
+   - Se existir `review.md` com achado aberto, a defesa já rodou: confira se o commit avaliado ainda vale e continue na Etapa 5.
+4. Dê um dono a cada tarefa, anotando no fim da linha do `tasks.md`: `- [ ] T009 Create ... (@backend)`. Dê fatias inteiras, não uma camada para cada um. Teste de contrato e de aceitação é do `qa`; teste unitário é de quem implementa.
+5. Mostre a escalação e as ondas de execução em uma tabela curta: quem joga, em que ordem, quem ficou de fora. Confirme com o usuário antes de começar.
 
 ## Etapa 2 — Ataque
 
-Ordem padrão; siga as dependências do `tasks.md` quando forem mais específicas:
+Trabalhe por fase do `tasks.md`. Cada fase é uma **fatia da feature**, e quem pega a fatia leva tudo que compartilha o mesmo contexto. Cada troca de mãos perde informação e custa tokens, então só troque de agente quando houver uma fronteira clara:
 
-1. `qa`: testes da fase, que precisam falhar pelo motivo certo.
-2. `dba`: schema e migrations.
-3. `backend`.
-4. `frontend` e `mobile` em paralelo. Podem andar junto com o `backend` se `contracts/` estiver fechado.
+| Situação | Quem |
+|---|---|
+| Fatia de servidor (dados, regra, rota e testes unitários) | um `backend` só |
+| Modelo de dados difícil: volume, migração de tabela em uso, consulta pesada | `dba` antes, e o `backend` segue do schema pronto |
+| Tela web ou app | `frontend` ou `mobile`, com `contracts/` fechado |
+| Teste de contrato e de aceitação, escritos de fora | `qa`, antes da fatia |
 
-A cada entrega: confira o `git diff` e os testes, marque `[x]` e só então solte a próxima onda. Trabalhe por fase do `tasks.md`, com commit em inglês ao fim de cada fase verificada.
+Em cada fase:
+
+1. `qa` escreve os testes de contrato e de aceitação da fase, que precisam falhar pelo motivo certo. Pule se a fase não tiver nenhum.
+2. O construtor implementa a fatia, com os testes unitários dela. Duas tarefas seguidas do mesmo dono vão no mesmo pedido.
+3. Confira o `git diff`, rode os testes, marque `[x]` e faça o commit da fase. Um hook já roda lint e tipos quando o construtor entrega; `STATUS: parcial` quer dizer que ele não conseguiu passar.
+
+**Em paralelo** (ex.: `backend` e `frontend`), só com `contracts/` fechado e arquivos separados, e cada um na sua cópia:
+
+1. Faça o commit do que já existe: a cópia nasce do último commit, sem o que estiver solto.
+2. Chame cada agente com `isolation: "worktree"`. Peça que instale as dependências antes de testar.
+3. Ao receber, junte um de cada vez: `git -C <worktree> add -A`, `git -C <worktree> commit -m "..."`, `git merge --no-ff <branch do worktree>`, e rode os testes. Conflito em código do produto volta para o dono.
+4. Com tudo junto e testado, `git worktree remove <worktree>`.
+
+Se as fatias são pequenas, faça em sequência: montar a cópia custa mais que esperar.
 
 ## Etapa 3 — Meio-campo
 
-Em paralelo, conforme a feature pedir: `qa` (suíte completa e Definição de Pronto), `devops` (pipeline, configuração, plano de deploy) e `tech-writer` (documentação e changelog).
+Em sequência curta ou em paralelo, conforme a feature pedir: `qa` (suíte completa e Definição de Pronto), `devops` (pipeline, configuração, plano de deploy) e `tech-writer` (documentação e changelog). Não chame quem não tem o que fazer.
 
 ## Etapa 4 — Defesa
 
-Com o código parado, dispare **em paralelo** `code-reviewer` e `appsec` (sempre) mais `sre`, `performance` e `support` quando a mudança tocar a área deles. Informe a cada um a pasta da feature e o comando de diff exato.
+Faça o commit do que falta (no modo `review`, não faça commit nenhum). Com o código parado, dispare **em paralelo** `code-reviewer` e `appsec` (sempre) mais `sre`, `performance` e `support` quando a mudança tocar a área deles. Informe a cada um a pasta da feature e o comando de diff exato, sem defender as escolhas feitas.
 
 Depois consolide: junte duplicados, confira no código cada BLOQUEANTE e IMPORTANTE e descarte o que não procede, com o motivo.
 
+**Grave na hora** em `specs/NNN-<slug>/review.md`, pelo `.specify/templates/review-template.md`, antes de corrigir qualquer coisa. Achado que só existe na conversa some se a sessão cair.
+
 ## Etapa 5 — Correção
 
-Mande os achados confirmados ao dono, peça ao `qa` para rodar a suíte de novo e chame **só** os defensores que tinham achado aberto. No máximo **2 rodadas**. Se sobrar BLOQUEANTE, pare e leve ao usuário com opções.
+Mande os achados confirmados ao dono pelo ID do `review.md`, peça ao `qa` para rodar a suíte de novo e chame **só** os defensores que tinham achado aberto. Atualize a coluna "Situação" a cada correção. No máximo **2 rodadas**. Se sobrar BLOQUEANTE, pare e leve ao usuário com opções.
 
 ## Etapa 6 — Portão humano
 
 1. Escreva `specs/NNN-<slug>/release.md` com `.specify/templates/release-template.md`.
-2. Reporte ao usuário: recomendação (liberar / não liberar), Definição de Pronto item a item, achados abertos ou descartados e o que não foi verificado.
+2. Reporte ao usuário: recomendação (liberar / não liberar), Definição de Pronto item a item, achados abertos ou descartados (do `review.md`) e o que não foi verificado.
 3. **Pare aqui.** Não faça merge, deploy, publish nem push na branch principal. Quem libera é o usuário, rodando os comandos do `release.md`. Se ele quiser abrir o PR, use `/push` na branch da feature.

@@ -5,15 +5,6 @@ description: Analisa o projeto e prepara o ambiente para rodar/testar a aplicaç
 Argumentos opcionais do usuário (ex.: "só o backend", "já uso Docker", "não quero mexer no Makefile"):
 $ARGUMENTS
 
-## Regra de perguntas (regra fixa do kit SDD — vale para todo comando)
-
-Toda dúvida, confirmação ou decisão que precise do usuário **deve** ser feita com a ferramenta `AskUserQuestion`, nunca como pergunta solta em texto:
-
-- **Opções de resposta**: 2-4 alternativas concretas, cada uma com uma descrição curta do que implica/trade-off, para o usuário ter um norte do que decidir. Se você recomendar uma, coloque-a primeiro e marque "(Recomendado)".
-- **Campo de texto livre**: a opção "Outro" (texto livre) sempre deve estar disponível, para o caso de nenhuma opção atender. Se a ferramenta não existir no ambiente, apresente as opções numeradas e acrescente a última linha "Outro: digite o que você prefere".
-- Perguntas sim/não também seguem a regra (Sim / Não / Outro). Não existe pergunta sem opções.
-- Se a resposta vier em "Outro", trate como decisão do usuário e, se ainda ficar vaga, pergunte de novo (com novas opções) até fechar.
-
 ## Sua tarefa
 
 O objetivo é deixar claro **como subir a aplicação na máquina de um dev para testar localmente** — seja ela web, backend, mobile, worker, CLI, o que for — e deixar o ambiente pronto para isso. O comando **documenta** o passo a passo em `.specify/memory/local-dev.md` **e cria os arquivos de infra** (compose de dev, `.env.example`, scripts de seed/topics, alvos de runner). Ele **não sobe os serviços** e **não toca no código da aplicação**.
@@ -36,7 +27,7 @@ Isso cria `.specify/memory/local-dev.md` a partir do template (no primeiro run) 
 2. Explore o projeto para levantar o que é necessário para a aplicação **subir e funcionar**:
    - **Runtime e build**: linguagem/versão, gerenciador de pacotes, comando de dev/serve, comando de build, migrations.
    - **Serviços de infra**: bancos (Postgres, MongoDB, MySQL...), brokers/mensageria (Kafka, RabbitMQ, SQS, NATS...), caches (Redis, Memcached), storage (S3/MinIO), search (Elastic/OpenSearch), etc. Procure em `docker-compose*`, `Dockerfile`, configs de conexão, `architecture.md`, variáveis de ambiente, clientes importados no código.
-   - **Variáveis de ambiente**: varra `.env*`, `process.env`/`os.getenv`/`ConfigService`/etc. no código, `README`. Liste toda env var que a app lê, marcando quais são segredo.
+   - **Variáveis de ambiente**: varra `.env.example` e similares (o `.env` real é bloqueado por regra; se só ele existir, peça ao usuário a lista de nomes, sem valores), `process.env`/`os.getenv`/`ConfigService`/etc. no código, `README`. Liste toda env var que a app lê, marcando quais são segredo.
    - **Integrações externas**: gateways de pagamento, e-mail/SMS, SSO/IdP corporativo, APIs de terceiros, webhooks de entrada, feature stores, etc.
    - **Portas** que cada parte expõe.
    - **Seed / dados mínimos**: fixtures, usuário de teste, coleções/tabelas que precisam existir.

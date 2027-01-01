@@ -3,6 +3,7 @@ name: sre
 description: Defesa, somente leitura. Avalia se a mudança aguenta produção — falhas de dependência, observabilidade, deploy, rollback e capacidade. Usar antes de liberar e quando a feature adiciona integração, fila, job ou infraestrutura.
 tools: Read, Grep, Glob, Bash, Skill
 model: inherit
+maxTurns: 60
 color: red
 skills:
   - team-protocol
