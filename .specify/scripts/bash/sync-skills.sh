@@ -4,7 +4,7 @@
 # é copiado junto, e o commit usado fica registrado em .claude/skills/VENDORED.lock.
 #
 # As skills distribuídas como plugin (superpowers, pm-skills, council, frontend-design,
-# stripe, karpathy) NÃO passam por aqui: elas são declaradas em .claude/settings.json
+# stripe) NÃO passam por aqui: elas são declaradas em .claude/settings.json
 # e o próprio Claude Code instala e atualiza.
 #
 # Uso: sync-skills.sh            # baixa/atualiza todas
@@ -43,6 +43,15 @@ SKILLS=(
     "flutter-add-widget-test|flutter/skills|skills/flutter-add-widget-test|LICENSE"
 )
 
+# Arquivos do upstream que só repetem o resto da skill e custariam contexto se lidos.
+PRUNE=(
+    # ~108 KB: as mesmas regras de rules/ coladas em um arquivo só (o autor já mudou o nome uma vez)
+    "vercel-react-best-practices/AGENTS.md"
+    "vercel-react-best-practices/REFERENCE.md"
+)
+# Ajustes do kit sobre o upstream: .specify/patches/skills/<nome>.patch, aplicados depois da cópia.
+PATCHES_DIR="$REPO_ROOT/.specify/patches/skills"
+
 command -v git >/dev/null || { echo "ERRO: git não encontrado." >&2; exit 1; }
 
 WORK_DIR=$(mktemp -d)
@@ -78,6 +87,19 @@ for entry in "${SKILLS[@]}"; do
     fi
     if [[ -n "$license" && -f "$clone/$license" ]]; then
         cp "$clone/$license" "$dest/LICENSE.upstream"
+    fi
+
+    for file in "${PRUNE[@]}"; do
+        if [[ "$file" == "$name/"* ]]; then rm -f "${SKILLS_DIR:?}/$file"; fi
+    done
+    # Tira do SKILL.md a seção que aponta para o arquivo removido acima.
+    if [[ "$name" == "vercel-react-best-practices" ]]; then
+        awk '/^## /{skip = ($0 == "## Full Compiled Document")} !skip' "$dest/SKILL.md" > "$WORK_DIR/skill.md"
+        cp "$WORK_DIR/skill.md" "$dest/SKILL.md"
+    fi
+    if [[ -f "$PATCHES_DIR/$name.patch" ]]; then
+        git -C "$REPO_ROOT" apply "$PATCHES_DIR/$name.patch" \
+            || echo "AVISO: o ajuste do kit para $name não se aplica mais. A skill ficou como no upstream; revise $PATCHES_DIR/$name.patch." >&2
     fi
 
     sha=$(git -C "$clone" rev-parse HEAD)
