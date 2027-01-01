@@ -37,6 +37,6 @@ $ARGUMENTS
    - Uma rodada basta. Se um BLOQUEANTE continuar aberto, leve ao usuário.
    - Pule este passo se o usuário pediu só um recorte e a feature ainda não fecha.
 
-8. Reporte: quantas tarefas foram concluídas, quais ficaram pendentes/bloqueadas e por quê, o status de cada item da Definição de Pronto (atendido / pendente / não verificável ainda), a saída real dos testes e da verificação, e os achados da revisão (corrigidos, descartados e abertos).
+8. Reporte: quantas tarefas foram concluídas, quais ficaram pendentes/bloqueadas e por quê, o status de cada item da Definição de Pronto (atendido / pendente / não verificável ainda), a saída real dos testes e da verificação, e os achados da revisão (corrigidos, descartados e abertos). Se a seção `## Execução recomendada` do `tasks.md` pedir `/team review`, termine lembrando o usuário de rodá-lo antes de publicar.
 
 Não pule etapas de teste "pra ir mais rápido" — a ordem TDD do `tasks.md` existe para garantir que a implementação seja verificável.

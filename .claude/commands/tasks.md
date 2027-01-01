@@ -41,4 +41,14 @@ $ARGUMENTS
 
 7. Preencha a seção "Dependências" e o "Exemplo de execução em paralelo" com as tarefas reais geradas (não deixe o texto de exemplo do template).
 
-8. Reporte ao usuário: as fases definidas e o porquê do agrupamento, quantas tarefas foram geradas por fase, quantas são paralelizáveis, e se algo no `plan.md`/`data-model.md` estava incompleto demais para gerar uma tarefa concreta (nesse caso, marque a tarefa como bloqueada e explique o que falta).
+8. **Decida como executar** e grave no fim do `tasks.md`, na seção `## Execução recomendada`. Decida pelo que está em `spec.md`, `plan.md` e `tasks.md`, sem perguntar, e aplique a primeira linha que valer:
+
+   | Se | Recomende |
+   |---|---|
+   | Há duas ou mais frentes de construção (ex.: API e tela ou app) ligadas por `contracts/`, com pelo menos 15 tarefas em cada; **ou** modelo de dados difícil, que pede o `dba` (volume, consulta pesada, migração de dados complexa) | `/team` |
+   | Há algum **sinal de operação**: pagamento ou webhook; integração externa, fila ou job; migração sobre tabela que já tem dados; variável de ambiente obrigatória ou passo novo de deploy; tela de cliente final com erros que alguém vai ter de atender | `/implement` e depois `/team review` |
+   | Nenhum dos anteriores | `/implement` |
+
+   Login, dado pessoal e entrada externa sozinhos não pedem o time: o `/implement` já chama o `appsec`. Escreva na seção o comando e, em uma ou duas linhas, os sinais que decidiram, citando as tarefas. Não execute o comando: quem dispara é o usuário.
+
+9. Reporte ao usuário a execução recomendada e o motivo, e também: as fases definidas e o porquê do agrupamento, quantas tarefas foram geradas por fase, quantas são paralelizáveis, e se algo no `plan.md`/`data-model.md` estava incompleto demais para gerar uma tarefa concreta (nesse caso, marque a tarefa como bloqueada e explique o que falta).

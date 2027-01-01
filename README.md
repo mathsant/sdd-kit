@@ -19,7 +19,7 @@ Spec-Driven Development inverte a ordem usual: em vez de código guiando a espec
 | 1 | `/specify` | Transforma uma descrição em linguagem natural numa especificação de feature |
 | 2 | `/clarify` | Identifica ambiguidades na spec e resolve via perguntas direcionadas |
 | 3 | `/plan` | Gera o plano técnico: pesquisa, modelo de dados, contratos — seguindo `architecture.md` |
-| 4 | `/tasks` | Quebra o plano em tarefas executáveis, ordenadas por dependência e fase |
+| 4 | `/tasks` | Quebra o plano em tarefas executáveis, ordenadas por dependência e fase, e recomenda como executar (`/implement`, `/implement` + `/team review` ou `/team`) |
 | 5 | `/analyze` | Checagem de consistência entre spec/plan/tasks (somente leitura) |
 | 6 | `/implement` | Caminho padrão: executa as tarefas na ordem, com TDD, em um agente só, e termina com revisão independente |
 | 6 (time) | `/team` | Para feature grande, com várias camadas: executa com o time de agentes e termina num portão humano (ver [Time de agentes](#time-de-agentes)) |
@@ -285,6 +285,7 @@ A resposta vira a próxima feature, uma mudança ou uma remoção.
 | Ideia nova, dúvida de escopo ou do que fazer primeiro | `/product` |
 | Feature grande, com várias camadas e contrato fechado entre elas | `/team` |
 | Só uma parte da feature | `/team só até T010` |
+| Pagamento, integração externa, migração com dados ou algo que alguém vai operar e atender | `/implement` e depois `/team review` |
 | Qualquer outra feature (o padrão) | `/implement`, que já chama o revisor no fim |
 | Revisar o que você mesmo codou, antes do PR | `/team review` (não precisa de spec) |
 | Investigar um bug relatado | `@agent-support o cliente paga e o pedido continua pendente` |

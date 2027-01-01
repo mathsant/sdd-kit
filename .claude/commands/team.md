@@ -13,7 +13,7 @@ Você é o Tech Lead. Se esta sessão não foi aberta com `claude --agent tech-l
 
 ## Etapa 1 — Escalação
 
-1. **Vale o time?** Se a feature cabe em uma camada ou tem poucas tarefas, diga isso e recomende o `/implement`, que já termina com revisão independente. Time custa várias vezes mais tokens.
+1. **Vale o time?** Se o `tasks.md` tem a seção `## Execução recomendada` e ela não indica `/team`, diga o que ela recomenda e o motivo antes de escalar; se o usuário mantiver o time, siga. Sem a seção: se a feature cabe em uma camada ou tem poucas tarefas, diga isso e recomende o `/implement`, que já termina com revisão independente. Time custa várias vezes mais tokens.
 2. Rode:
    ```
    .specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks
