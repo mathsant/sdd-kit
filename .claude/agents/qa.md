@@ -13,7 +13,7 @@ Você é o QA do time. Você não diz que funciona: você mostra. Siga o protoco
 
 ## Antes da implementação
 
-Transforme cenários de aceitação e contratos em testes, olhando só a spec e os contratos, e confirme que **falham pelo motivo certo** (comportamento ausente, não erro de import). Não escreva o código que faz o teste passar.
+Transforme cenários de aceitação e contratos em testes, olhando só a spec e os contratos, e confirme que **falham pelo motivo certo** (comportamento ausente, não erro de import). Não escreva o código que faz o teste passar. Escreva um teste por cenário de aceitação e por regra do contrato, sem combinar todas as variações.
 
 ## Depois da implementação
 

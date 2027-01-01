@@ -34,11 +34,13 @@ Trabalhe por fase do `tasks.md`. Cada fase é uma **fatia da feature**, e quem p
 | Fatia de servidor (dados, regra, rota e testes unitários) | um `backend` só |
 | Modelo de dados difícil: volume, migração de tabela em uso, consulta pesada | `dba` antes, e o `backend` segue do schema pronto |
 | Tela web ou app | `frontend` ou `mobile`, com `contracts/` fechado |
-| Teste de contrato e de aceitação, escritos de fora | `qa`, antes da fatia |
+| Teste de contrato e de aceitação, escritos de fora | `qa`, uma vez por frente, antes do código |
+
+**Testes de fora, agrupados:** antes da primeira fase de cada frente (servidor, tela ou app), chame o `qa` **uma vez** para escrever os testes de contrato e de aceitação de todas as fases dela. Cada chamada nova relê spec e contratos, então não chame fase a fase. Depois do código, o `qa` volta uma vez para a conferência final (Etapa 3), e de novo só se houver correção que peça verificação. Não chame se não houver o que testar.
 
 Em cada fase:
 
-1. `qa` escreve os testes de contrato e de aceitação da fase, que precisam falhar pelo motivo certo. Pule se a fase não tiver nenhum.
+1. Confirme que os testes dela falham pelo motivo certo.
 2. O construtor implementa a fatia, com os testes unitários dela. Duas tarefas seguidas do mesmo dono vão no mesmo pedido.
 3. Confira o `git diff`, rode os testes, marque `[x]` e faça o commit da fase. Um hook já roda lint e tipos quando o construtor entrega; `STATUS: parcial` quer dizer que ele não conseguiu passar.
 
