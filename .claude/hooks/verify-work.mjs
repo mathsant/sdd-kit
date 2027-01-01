@@ -41,7 +41,7 @@ const git = (cwd, ...args) => {
   try {
     return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch {
-    return "";
+    return null; // not a repository, or git is missing
   }
 };
 
@@ -57,8 +57,9 @@ function countBlock(agentId) {
 
 export function onSubagentStop(input) {
   if (/STATUS:\W*(parcial|bloqueado)/i.test(input.last_assistant_message ?? "")) return null;
-  const root = git(input.cwd, "rev-parse", "--show-toplevel") || input.cwd;
-  if (!git(root, "status", "--porcelain")) return null;
+  const root = git(input.cwd, "rev-parse", "--show-toplevel") || process.env.CLAUDE_PROJECT_DIR || input.cwd;
+  // Skip only when git confirms nothing changed. Without git there is no way to know, so check.
+  if (git(root, "status", "--porcelain") === "") return null;
   const { failures } = runChecks(root, input.agent_type);
   if (!failures.length || countBlock(input.agent_id) >= MAX_BLOCKS) return null;
   const details = failures.map((f) => `## ${f.name}: \`${f.command}\`\n${f.output}`).join("\n\n");

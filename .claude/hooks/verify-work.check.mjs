@@ -1,7 +1,7 @@
 // Run with: node --test .claude/hooks/verify-work.check.mjs
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -43,6 +43,19 @@ test("checks can be limited to some agents and run from a subdirectory", () => {
   const dir = project([bad]);
   mkdirSync(path.join(dir, "src"));
   assert.equal(stop(path.join(dir, "src")).decision, "block");
+});
+
+test("still checks when the folder is not a git repository", () => {
+  const dir = project([bad]);
+  rmSync(path.join(dir, ".git"), { recursive: true });
+  assert.equal(stop(dir).decision, "block");
+});
+
+test("skips when git confirms nothing changed", () => {
+  const dir = project([bad]);
+  execFileSync("git", ["add", "-A"], { cwd: dir });
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"], { cwd: dir });
+  assert.equal(stop(dir), null);
 });
 
 test("gives up after three blocks", () => {
